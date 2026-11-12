@@ -26,6 +26,7 @@ import (
 	"github.com/allisonhere/tidemail/internal/config"
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/extension"
+	"github.com/yuin/goldmark/parser"
 	"github.com/yuin/goldmark/renderer"
 	"github.com/yuin/goldmark/util"
 )
@@ -502,15 +503,16 @@ func NewMarkdown(opts ...goldmark.Option) goldmark.Markdown {
 		// A lower number than goldmark's HTML renderer (1000) takes precedence.
 		goldmark.WithRendererOptions(renderer.WithNodeRenderers(util.Prioritized(rawHTMLAsText{}, 500))),
 	}
+	if t := tableTransformer(); len(t) > 0 {
+		base = append(base, goldmark.WithParserOptions(parser.WithASTTransformers(t...)))
+	}
 	return goldmark.New(append(base, opts...)...)
 }
-
-var markdownConverter = NewMarkdown()
 
 // MarkdownToHTML converts Markdown text to HTML using goldmark.
 func MarkdownToHTML(md string) string {
 	var buf bytes.Buffer
-	if err := markdownConverter.Convert([]byte(md), &buf); err != nil {
+	if err := NewMarkdown().Convert([]byte(md), &buf); err != nil {
 		return ""
 	}
 	return buf.String()
