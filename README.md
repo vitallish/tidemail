@@ -623,6 +623,7 @@ send_max_attempts = 3  # total attempts; 1 disables automatic retries
 compose_vim = true
 compose_word_wrap = true  # wrap compose text between words (default); false wraps at the edge
 reply_focus_body = false  # true: Reply and Reply All start in the message body instead of the header
+compose_preview_server = false  # F4 preview: true serves a live page from a local port (127.0.0.1) instead of a static file
 images = "auto"  # "auto" (inline + blocked remote), or "off" (text placeholders)
 
 [[account]]
