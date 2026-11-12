@@ -66,6 +66,7 @@ func (c ComposeModel) composeHints(width int, chrome managerChrome) string {
 		if editorSpell != nil {
 			context = append(context, composeHint{"f7", "spell", 9, true})
 		}
+		context = append(context, composeHint{"f4", "preview", 11, true})
 		// The vim body keeps ctrl+r for redo; removal stays in the palette.
 		if len(c.attachments) > 0 && vimMode == "" {
 			context = append(context, composeHint{"^r", "remove", 3, true})
