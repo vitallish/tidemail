@@ -635,6 +635,7 @@ func NewModel(database *db.DB, cfg config.Config, currentVersion string, preview
 	// (read in newEditorArea), the same way the clipboard is injected.
 	setEditorVimMode(cfg.Display.ComposeVim)
 	setComposeBrowser(cfg.Display.Browser)
+	setComposePreviewServer(cfg.Display.ComposePreviewServer)
 	setEditorSearchRegex(cfg.Display.ComposeSearchRegex)
 	setEditorWordWrap(cfg.Display.ComposeWordWrap)
 	// The dictionary takes too long to load before the first frame: Init loads
@@ -4267,6 +4268,7 @@ func (m Model) updateSettings(msg tea.Msg) (tea.Model, tea.Cmd) {
 			// Apply the vim toggle to future compose editors (read in newEditorArea).
 			setEditorVimMode(m.cfg.Display.ComposeVim)
 			setComposeBrowser(m.cfg.Display.Browser)
+			setComposePreviewServer(m.cfg.Display.ComposePreviewServer)
 			setEditorSearchRegex(m.cfg.Display.ComposeSearchRegex)
 			setEditorWordWrap(m.cfg.Display.ComposeWordWrap)
 			setEditorSpell(m.cfg.Display.ComposeSpell, m.cfg.Display.ComposeSpellLang, loadSpellWords(m.db))
