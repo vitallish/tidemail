@@ -73,6 +73,90 @@ phishing link: its label names the bank, but it goes to another site.
 (Tokyo Night theme.)
 
 ![The Needs You view in the Tokyo Night theme, with a suspicious bank email open and its link flagged because the real destination differs from the label](images/needs-you-safe-links.png)
+- **NO config file editing, all in the GUI.**
+- **One view for every account.** Read a unified inbox or open any account,
+  folder, or label from the same three-pane screen.
+- **Send from the right address.** Pick an account or an additional From address
+  from the compose From row. Additional addresses share their account's SMTP
+  settings, Drafts folder, and signature.
+- **Open mail from a notification.** On Linux, use **Read** or click a new-mail notification to
+  open its message in the reader (the first unread one for a batch). On Hyprland,
+  TideMail also brings its terminal window forward. An open composer or dialog
+  stays intact; the message opens after you close it. Dismiss the notification
+  to ignore it. It also closes by itself once its mail is read, deleted,
+  archived, or moved.
+- **Mail state stays in sync.** Read state, stars, archive, move, and delete use
+  IMAP. Changes made in Gmail or another client return to TideMail on sync.
+- **A few seconds to change your mind.** Press `Ctrl+Z` to stop a queued send or
+  undo a pending delete, archive, or move.
+- **An outbox you can trust.** Press `O` to inspect queued, sending, failed, and
+  sent mail. Failed deliveries survive restarts and can be retried or edited.
+- **Unsubscribe without hunting for a footer.** Press `Ctrl+U` while reading to
+  use the message's unsubscribe header or labeled unsubscribe link.
+- **Compose your way.** A ![NEW](https://img.shields.io/badge/NEW-DC143C?style=flat-square)
+ larger, responsive composer (up to 110×48 cells) uses
+  key-only pill hints, with Send highlighted in the theme's success color. The standard editor supports text selection, the system
+  clipboard, undo and redo, word movement, and Find/Replace (`Ctrl+F`, then
+  `Ctrl+R` for replacement controls). An advanced regex toggle is available via
+  **Settings → Editor → Advanced regex search**, off by default. You can switch on Vim motions
+  and commands instead. Optional AI tools can summarize mail, proofread a
+  draft, and build local filters from plain English. An optional offline spell
+  check (**Settings → Editor**, off by default, in English, Español or Français) underlines
+  misspelled words and steps through fixes with `F7`, with no AI provider needed.
+  `F6` opens canned replies (six built-ins, plus any `.md` or `.txt` files in
+  `~/.config/tidemail/templates`) with the recipient's name filled in; see
+  [Templates](docs/guide.md#templates).
+  `F4` previews the draft's HTML in your browser before you send
+  (see [Previewing a draft](docs/guide.md#previewing-a-draft-in-the-browser)).
+- **See the pictures, not just the alt text.**   On Ghostty, Kitty, and Rio, images in HTML mail render inline in the reading
+  pane, sized to fit and loaded in the background so browsing stays quick.
+  Remote images wait until
+  you press `i`. Receipts keep their columns and newsletter cards stay
+  together.
+- **Readable by design, in every theme.** Text, selection highlights, and the
+  focused-pane border are all checked against WCAG-style contrast minimums
+  (4.5:1 for text, 3:1+ for large text and UI elements like borders) across
+  every built-in theme, enforced by automated tests.
+- **Match your desktop.** On [Omarchy](https://omarchy.org), the `match-omarchy`
+  theme follows your current desktop theme — contrast-corrected to the same
+  bar as the built-ins — and repaints live when you switch it. Elsewhere,
+  `match-system` switches between your chosen light and dark themes when you
+  flip GNOME's (or any portal-backed desktop's) dark style.
+- **Omarchy Mono.** Three gray-only themes — `omarchy-noir`, `omarchy-graphite`
+  and `omarchy-paper` — with one inverse selection bar, glyph-and-weight alerts
+  instead of green/yellow/red, and a tonal default for every tag. A tag color you set is
+  kept, and drawn as the gray of the same lightness. See [Omarchy Mono](docs/themes.md#omarchy-mono).
+- **[Experimental plugins](docs/plugins.md).**  Install trusted plugins such as TideMail Smart (JEV) to classify mail with
+  local annotations, Needs You signals, and optional TypeSafe/Jev analysis.
+- **PGP, through a plugin.**  Install the `pgp` plugin from **Settings → Plugins → `b`** (it uses your own GnuPG) to read encrypted
+  and signed mail (`D`) and to sign (`Alt+S`) and encrypt (`Alt+E`) what you send.
+  Nothing is sent if encryption fails, and every recipient needs a public key in
+  your keyring (`gpg --locate-keys ADDRESS`). See
+  [PGP encryption and signing](docs/guide.md#pgp-encryption-and-signing).
+- **Script it, or hand it to an agent.** ![NEW](https://img.shields.io/badge/NEW-DC143C?style=flat-square)
+  The `tidemail` CLI shares the client's accounts and queue: list, search, and
+  read cached mail, and draft or send with JSON output for scripts, or run
+  `tidemail cli` for a guided compose wizard with attachment browsing, review,
+  and undo. Portable skills for Codex, Claude, Pi, and Hermes let an agent send
+  mail within capabilities and approval you configure. See the
+  [CLI reference](docs/cli.md). Export a chosen message's attachments with
+  `tidemail messages attachments cache:ID --out DIR --agent --json`; the separate
+  `attachments.read` capability is denied by default.
+- **Prefer the mouse?**   Turn on **Settings → General → Mouse support** (off by default, so your
+  terminal's native text selection keeps working). Then click rows and panes,
+  double-click a message to open it, use the scroll wheel over any pane, and
+  right-click a folder, account, or message for a menu of just its actions.
+  In the reading pane, drag to select text and press **Ctrl+C** to copy it with
+  displayed line breaks. This works with Focus Line enabled or disabled. Drag
+  above or below the reader to autoscroll; release retains the highlight and
+  another click clears it. In dialogs, including Compose, click footer hints to run their keys,
+  click list rows to select them (click again to choose), scroll lists with the
+  wheel, and click fields in Settings, Accounts, Contacts, and Compose. Action
+  hints on the bottom status bar are clickable too.
+- **Optional support, kept out of your way.** Open **Settings → Support** to
+  visit or copy Tidemail's GitHub Sponsors link, or give the repository a free
+  star if you are not able to sponsor; **About** and **Support** are small
+  animated scenes. No donation prompts appear during normal email use.
 
 ## Install
 
