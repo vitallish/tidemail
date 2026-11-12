@@ -86,6 +86,39 @@ Linux and macOS builds are available for Intel and ARM.
 | Nix | `nix run github:allisonhere/tidemail` |
 | FreeBSD | `pkg install tidemail` |
 | Everywhere else | `curl -fsSL https://raw.githubusercontent.com/allisonhere/tidemail/main/install.sh \| sh` |
+| `j` / `k` | Move down or up |
+| `PgDn` / `PgUp`, `Shift+J` / `Shift+K` | Page down or up in the message list and reading pane |
+| `Ctrl+J` / `Ctrl+K` | Scroll the open message one row while the message list has focus |
+| `Tab` / `Shift+Tab` | Move between panes or compose fields |
+| `Up` / `Down` (compose headers) | Move between From, To, Cc, Bcc, and Subject |
+| `Enter` | Expand/collapse a conversation parent; open a child, single message, draft or picker; immediately sync a folder |
+| `c` | Compose |
+| `r` / `f` | Reply or forward from the reading pane |
+| `Space` | Select a message for a bulk action |
+| `a` / `m` / `d` | Archive, move, or delete (`/` in the move picker fuzzy-filters folders) |
+| `Alt+D` | Delete forever, skipping Trash (asks first; only `y` confirms) |
+| `G` | Go to folder: fuzzy-filter all folders and jump to one |
+| `x` | Collapsed: toggle conversation; expanded/single: toggle email. Mark-read advances; explicit selections toggle individually without advancing |
+| `*` | Toggle the IMAP star |
+| `/` | Search cached messages |
+| `Ctrl+G` in message search | Search mail servers for the current query |
+| `Ctrl+Z` | Cancel a send still in its delay, or undo a queued message action |
+| `O` | Open the Outbox |
+| `Ctrl+U` | Unsubscribe while reading; cycle sender while composing |
+| `Ctrl+D` | Save attachments from the open message (starts in your downloads folder; set it in Settings → General) |
+| `Alt+O` | Open one attachment with the default application, without saving it first (programs, macros and unfamiliar types ask first; encrypted mail is never opened) |
+| `Alt+F` / `Ctrl+R` | Attach a file while composing (built-in browser, or your own via `file_picker_cmd`); remove the last attachment |
+| `Ctrl+E` | Show or hide full headers |
+| `Ctrl+O` | View the message source (`c` copies it) |
+| `Ctrl+B` | View the whole message in your browser (remote content blocked) |
+| `i` | Load remote images blocked for the open message |
+| `M` / `S` / `T` | Accounts, settings, or themes |
+| `Ctrl+L` in the account form | Look up a Custom account's mail servers |
+| `Space` in Accounts | Mark the highlighted account `★ [default]` — the sender for new messages |
+| `Shift+J` / `Shift+K` in Accounts | Move the highlighted account down or up the list |
+| `:` / `Ctrl+P` | Command palette |
+| `?` | Searchable help |
+| `q` | Quit |
 
 The install script writes to `~/.local/bin` and adds a launcher entry and a man
 page. Windows builds are experimental: download them from the
@@ -125,6 +158,85 @@ tidemail messages attachments cache:123 --out ~/invoices --json
 tidemail draft create --to me@example.com --subject "Draft" --body-file note.md
 tidemail send --to me@example.com --subject "Hello" --body "Hello" --yes
 tidemail outbox process --json                  # deliver queued mail, e.g. from cron
+Maintainers and source-build developers: see [Google OAuth registration and
+release setup](docs/google-oauth.md) for the approval and release checklist.
+
+### Outlook
+
+Provider **Outlook** covers **Outlook.com, Hotmail, and Microsoft 365 / Exchange
+Online**. Microsoft dropped basic auth for these, so the account signs in with
+OAuth — but it needs no setup: TideMail uses Thunderbird's shared public client.
+Add the account, keep the **Auth** row on *OAuth*, press `Ctrl+O`, open the
+copied URL, approve, and paste the `https://localhost/?code=…` URL the browser
+lands on into the **Code** field. Set `TIDEMAIL_MS_CLIENT_ID` to your own Azure
+app to get the device-code flow instead. M365 work/school mailboxes need IMAP
+enabled by an admin (`Set-CASMailbox -ImapEnabled $true`).
+
+### On-premises Exchange Server
+
+A self-hosted Exchange server (2016/2019/SE) is **not** the Outlook provider — it
+does not use Microsoft's cloud sign-in. Use the **Custom** provider with your
+server's IMAP/SMTP hostname and your normal username and password; on-prem
+Exchange still accepts basic auth over TLS. TideMail cannot connect to an on-prem
+server that has disabled basic auth and requires NTLM or Kerberos (GSSAPI).
+
+### Shared mailboxes (delegated access)
+
+A Microsoft 365 shared mailbox you access by delegation (no login of its own)
+can accept its own address for IMAP while requiring your own account's login
+for SMTP. Set **SMTP User** in the account form (or `smtp_user` in
+`config.toml`) to your login; it overrides `user` for SMTP only, so IMAP keeps
+using the shared address. Leave it blank for ordinary accounts — it falls back
+to `user`.
+
+A provider that issues a separate password for sending (for example one app
+password per protocol) works the same way: set **SMTP Password** under
+Advanced (or `smtp_password`) and it is used for SMTP only. Blank reuses the
+account password. It is kept in the system keychain like the account password.
+
+```toml
+theme = "lavender-fields-forever"
+# With theme = "match-system", follow the desktop light/dark setting using:
+# theme_light = "catppuccin-latte"
+# theme_dark = "catppuccin-mocha"
+# The account new messages are sent from, and the one focused at startup.
+# Holds an account id, so renaming or reordering never moves it. Omit it and
+# TideMail uses the first account below. Set it with Space in Accounts.
+default_account = "8f43c9e644384bd5a25a27ff0d9c2701"
+
+[display]
+send_delay_seconds = 5
+send_max_attempts = 3  # total attempts; 1 disables automatic retries
+compose_vim = true
+compose_word_wrap = true  # wrap compose text between words (default); false wraps at the edge
+reply_focus_body = false  # true: Reply and Reply All start in the message body instead of the header
+sync_drafts = true  # upload drafts to the account's Drafts folder (default); false keeps them on this computer
+file_picker_cmd = "yazi --chooser-file={chooser}"  # optional: your file manager for Alt+F attachments
+images = "auto"  # "auto" (inline + blocked remote), or "off" (text placeholders)
+conversation_newest_parent = false  # true: a grouped conversation's parent is its newest message (children newest to oldest) instead of its oldest
+
+[[account]]
+id = "8f43c9e644384bd5a25a27ff0d9c2701" # generated by TideMail; do not copy or edit
+name = "Personal"
+imap_host = "imap.example.com"
+imap_port = 993
+imap_tls = true
+smtp_host = "smtp.example.com"
+smtp_port = 587
+smtp_tls = true
+user = "mira@example.com"
+from = "Mira Chen <mira@example.com>"  # optional, but a name alone is not an address
+aliases = "Work <mira@work.example>, mira@another.example" # additional From addresses
+signature = """
+Mira
+Sent with TideMail"""
+sync_minutes = 0  # push via IMAP IDLE; N polls every N min, -1 is manual only
+
+[[account.identity]]  # optional: another From with its own signatures
+from = "Mira Chen <mira@studio.example>"
+signature = """
+Mira
+Studio"""             # blank uses the account's signature
 ```
 
 `send` saves a draft unless you pass `--yes`, which queues the message with

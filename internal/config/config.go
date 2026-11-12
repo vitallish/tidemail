@@ -313,6 +313,11 @@ type DisplayConfig struct {
 	// theme; invalid values are ignored. A color you set is the same on every
 	// theme, adjusted when it is drawn so it reads on that theme.
 	TagColors map[string]TagColor `toml:"tag_colors,omitempty"`
+	// FilePickerCmd, when set, replaces the built-in attachment browser in
+	// compose. It is a shell command line; {chooser} becomes the temp file the
+	// command writes the chosen paths to, one per line
+	// (e.g. "yazi --chooser-file={chooser}").
+	FilePickerCmd string `toml:"file_picker_cmd"`
 	// ThemeTagColors is read only to migrate: a build briefly kept tag colors per
 	// theme. FoldThemeTagColors merges them into TagColors, and they are not
 	// written again.
