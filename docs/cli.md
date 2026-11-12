@@ -189,10 +189,15 @@ prove the cache holds the same messages.
 Plain-text output adds `server:N as_of:TIME` when a count is known. Pagination
 and `--agent` are supported; agent access requires `messages.metadata`.
 
+`related:cache:123` selects the conversation of cached message 123 (reply headers,
+all folders of its account); with `--server` it also downloads conversation
+messages the cache lacks.
+
 ```bash
 tidemail messages list --mailbox "Course" --account work --limit 1000 --json
 tidemail messages search "" --mailbox "Course" --json
 tidemail mailboxes list --account work --json
+tidemail messages search "related:cache:123" --server --json
 ```
 
 List and search results contain metadata, including subject, sender, recipients,
