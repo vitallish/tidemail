@@ -623,6 +623,8 @@ func NewModel(database *db.DB, cfg config.Config, currentVersion string, preview
 	setEditorVimMode(cfg.Display.ComposeVim)
 	setComposeBrowser(cfg.Display.Browser)
 	setComposePreviewServer(cfg.Display.ComposePreviewServer)
+	setComposeReplyMarker(cfg.Display.ComposeReplyMarker)
+	setComposeQuoteDB(database)
 	setEditorSearchRegex(cfg.Display.ComposeSearchRegex)
 	setEditorWordWrap(cfg.Display.ComposeWordWrap)
 	// The dictionary takes too long to load before the first frame: Init loads
@@ -4222,6 +4224,7 @@ func (m Model) updateSettings(msg tea.Msg) (tea.Model, tea.Cmd) {
 			setEditorVimMode(m.cfg.Display.ComposeVim)
 			setComposeBrowser(m.cfg.Display.Browser)
 			setComposePreviewServer(m.cfg.Display.ComposePreviewServer)
+			setComposeReplyMarker(m.cfg.Display.ComposeReplyMarker)
 			setEditorSearchRegex(m.cfg.Display.ComposeSearchRegex)
 			setEditorWordWrap(m.cfg.Display.ComposeWordWrap)
 			setEditorSpell(m.cfg.Display.ComposeSpell, m.cfg.Display.ComposeSpellLang, loadSpellWords(m.db))
