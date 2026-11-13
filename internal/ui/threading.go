@@ -4,10 +4,12 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/allisonhere/tidemail/internal/conversation"
 	"github.com/allisonhere/tidemail/internal/db"
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/allisonhere/tidemail/internal/searchquery"
 )
 
 // messageThread is a conversation from TideMail's shared thread engine.
@@ -114,12 +116,32 @@ func (m *Model) rebuildMessageThreads() {
 		threads[i] = ranked[i].thread
 	}
 	m.messageThreads = threads
+	if m.expandedMessages == nil && m.searchActive() && searchIsRelated(m.searchQuery) {
+		// A conversation search exists to show the conversation: open it. Once the
+		// user collapses a thread the map is no longer nil, so that sticks.
+		m.expandedMessages = make(map[int64]bool)
+		for _, t := range threads {
+			for _, msg := range t.Messages {
+				m.expandedMessages[msg.ID] = true
+			}
+		}
+	}
 	m.rebuildMessageRows()
 }
 
 // threadExpanded reports whether a conversation shows its children. They start
 // the way the conversations_open setting says; a mark in toggledMessages on any
 // member means the user switched this one.
+// searchIsRelated reports whether query asks for a message's conversation.
+func searchIsRelated(query string) bool {
+	for _, t := range searchquery.Parse(query, time.Now()).Terms() {
+		if t.Field == searchquery.Related && !t.Negate {
+			return true
+		}
+	}
+	return false
+}
+
 func (m *Model) threadExpanded(thread messageThread) bool {
 	open := m.cfg.Display.ConversationsOpen && thread.Count > 1
 	return m.threadToggled(thread) != open
