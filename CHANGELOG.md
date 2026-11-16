@@ -32,6 +32,11 @@ All notable changes to TideMail are documented in this file.
 - Compose underlines text that will be sent as a link in HTML mail. Suggested by
   [@assistcontrol](https://github.com/assistcontrol).
 - `o` on a line with more than one link lists them so you can choose.
+- New `compose_table_style` in `[display]` (also **Settings → Editor → Table style**)
+  adds borders and cell padding to Markdown tables in sent mail as inline styles
+  that Gmail honours:
+  `none` (default, unchanged), `basic`, or `custom` with your own CSS in
+  `compose_table_css` (config file only). See "Tables in messages" in the guide.
 
 ### Fixed
 
@@ -968,12 +973,6 @@ affects every version since v1.10.0.
   box lists them (`↑`/`↓`, `Enter` to run), `↑`/`↓` on typed text opens the list
   filtered by it, `Tab` completes from history and `Ctrl+D` forgets an entry.
   **Clear search history** is in the command palette.
-- Markdown pipe tables in a message are sent as real HTML tables (they used to go
-  out as literal `| a | b |` text), with column alignment. New
-  `compose_table_style` in `[display]` (also **Settings → Editor → Table style**)
-  adds borders and cell padding to them as inline styles that Gmail honours:
-  `none` (default, unchanged), `basic`, or `custom` with your own CSS in
-  `compose_table_css` (config file only). See "Tables in messages" in the guide.
 
 ### Changed
 
