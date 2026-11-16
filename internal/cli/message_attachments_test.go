@@ -122,13 +122,13 @@ func TestMessageAttachmentsPermissionsAndCachedExport(t *testing.T) {
 
 func TestMessageAttachmentsArgumentsAndEmpty(t *testing.T) {
 	id := mailReadFixture(t)
-	for _, args := range [][]string{{"attachments", "--help"}, {"attachments", fmt.Sprint(id), "--out", t.TempDir(), "--json"}} {
+	for _, args := range [][]string{{"attachments", "--help"}, {"attachments", fmt.Sprint(id), "--out", t.TempDir(), "--json"}, {"attachments", fmt.Sprint(id), "--json"}} {
 		var out, diag bytes.Buffer
 		if code := RunMailRead("messages", args, &out, &diag); code != 0 {
 			t.Fatalf("%d %s %s", code, &out, &diag)
 		}
 	}
-	for _, args := range [][]string{{"attachments"}, {"attachments", "cache:0", "--out", t.TempDir()}, {"attachments", fmt.Sprint(id)}, {"attachments", fmt.Sprint(id), "--out", t.TempDir(), "--limit", "1"}} {
+	for _, args := range [][]string{{"attachments"}, {"attachments", "cache:0", "--out", t.TempDir()}, {"attachments", fmt.Sprint(id), "--out", t.TempDir(), "--limit", "1"}} {
 		var out, diag bytes.Buffer
 		if code := RunMailRead("messages", append(args, "--json"), &out, &diag); code != 2 || !strings.Contains(out.String(), "invalid_arguments") {
 			t.Fatalf("%d %s %s", code, &out, &diag)
