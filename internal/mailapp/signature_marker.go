@@ -67,7 +67,7 @@ func ComposeHTML(account config.AccountConfig, body string, attachments []db.Dra
 	return html, images.Problems(), err
 }
 
-func composeBody(body, signature string, images *inlineimg.Resolver) (string, string, error) {
+func composeBody(body, signature, signatureHTML string, images *inlineimg.Resolver) (string, string, error) {
 	var html string
 	switch strings.Count(body, SignatureMarker) {
 	case 0:
