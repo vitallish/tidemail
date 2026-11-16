@@ -941,6 +941,14 @@ affects every version since v1.10.0.
   so terminals can open them with Ctrl+click. A label that wraps is linked on
   every line, and prose that only looks like a button is never linked.
   TideMail's own click handling is unchanged.
+- `file_picker_cmd` in `[display]` runs your own file manager for `Alt+F` in
+  compose, e.g. `yazi --chooser-file={chooser}`. TideMail suspends while it
+  runs and attaches every path the picker writes to the `{chooser}` file. Unix
+  only; the built-in browser stays the default.
+- A `[keys]` table in `config.toml` rebinds individual keys by name. Only
+  `AttachFile` (default `Alt+F`) is supported so far, e.g.
+  `AttachFile = ["ctrl+o"]`; the compose footer now shows the attach key and the
+  command palette follows it.
 - Passwords, AI API keys, and OAuth refresh tokens are now actually saved to
   the macOS Keychain, via `security`, the same way Linux already uses
   `secret-tool`. Previously macOS had no working backend and every secret
@@ -972,10 +980,6 @@ affects every version since v1.10.0.
   box lists them (`↑`/`↓`, `Enter` to run), `↑`/`↓` on typed text opens the list
   filtered by it, `Tab` completes from history and `Ctrl+D` forgets an entry.
   **Clear search history** is in the command palette.
-- A `[keys]` table in `config.toml` rebinds individual keys by name. Only
-  `AttachFile` (default `Alt+F`) is supported so far, e.g.
-  `AttachFile = ["ctrl+o"]`; the compose footer now shows the attach key and the
-  command palette follows it.
 
 ### Changed
 
