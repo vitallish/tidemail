@@ -125,7 +125,7 @@ func replaceLine(body string, spot markerSpot, replacement string) string {
 	return body[:spot.start] + replacement + body[end:]
 }
 
-func composeBody(body, signature string, opts composeOptions, images *inlineimg.Resolver) (string, string, error) {
+func composeBody(body, signature, signatureHTML string, opts composeOptions, images *inlineimg.Resolver) (string, string, error) {
 	var html string
 	const (
 		sigMany  = "keep only one ⁂ signature marker, or delete all markers to send unsigned"
@@ -170,7 +170,7 @@ func composeBody(body, signature string, opts composeOptions, images *inlineimg.
 			if marker == nil {
 				return "", "", fmt.Errorf("put ⁂ in its own paragraph outside quotes, lists, and code blocks (add blank lines), or delete it")
 			}
-			doc.ReplaceChild(doc, marker, &signatureBlock{signature: sigText})
+			doc.ReplaceChild(doc, marker, &signatureBlock{signature: sigText, html: signatureHTML})
 		}
 		if hasQuote {
 			marker := markerParagraph(doc, source, quoteSpot, QuoteMarker)
