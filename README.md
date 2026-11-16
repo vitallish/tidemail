@@ -565,6 +565,7 @@ A plugin with the `contacts_read` permission can serve as an external address bo
 | `Ctrl+U` | Unsubscribe while reading; cycle sender while composing |
 | `Alt+F` / `Ctrl+R` | Attach a file while composing; remove the last attachment |
 | `Ctrl+D` | Save attachments from the open message (starts in your downloads folder; set it in Settings → General) |
+| `w` | Open one attachment with your default program (a list when there are several) |
 | `Ctrl+E` | Show or hide full headers |
 | `Ctrl+O` | View the message source (`c` copies it) |
 | `Ctrl+B` | View the whole message in your browser (remote content blocked) |
@@ -660,6 +661,7 @@ compose_vim = true
 compose_word_wrap = true  # wrap compose text between words (default); false wraps at the edge
 reply_focus_body = false  # true: Reply and Reply All start in the message body instead of the header
 sync_drafts = true  # upload drafts to the account's Drafts folder (default); false keeps them on this computer
+# attachment_open_cmd = "zathura {file}"  # optional: program for the w key; default is the system opener
 images = "auto"  # "auto" (inline + blocked remote), or "off" (text placeholders)
 conversation_newest_parent = false  # true: a grouped conversation's parent is its newest message (children newest to oldest) instead of its oldest
 
