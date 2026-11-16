@@ -706,6 +706,10 @@ func NewMarkdown(opts ...goldmark.Option) goldmark.Markdown {
 	return goldmark.New(append(base, opts...)...)
 }
 
+// markdownConverter finds links while composing (LinkSpans). Sending builds a
+// converter per call instead, so a changed table style takes effect.
+var markdownConverter = NewMarkdown()
+
 // MarkdownToHTML converts Markdown text to HTML using goldmark.
 func MarkdownToHTML(md string) string {
 	var buf bytes.Buffer
