@@ -255,6 +255,7 @@ type DisplayConfig struct {
 	MouseSupport            bool   `toml:"mouse_support"`
 	FilterLinks             bool   `toml:"filter_links"`
 	ShowSender              bool   `toml:"show_sender"`
+	Clipboard               string `toml:"clipboard"` // copy path: "auto" (terminal escape first over SSH), "osc52" or "local"; config file only
 	ThreadedConversations   bool   `toml:"threaded_conversations"`
 	// ConversationNewestParent makes a conversation's newest message its
 	// parent, with children newest to oldest; by default the oldest is the parent.
