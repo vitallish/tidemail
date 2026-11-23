@@ -660,6 +660,7 @@ compose_vim = true
 compose_word_wrap = true  # wrap compose text between words (default); false wraps at the edge
 reply_focus_body = false  # true: Reply and Reply All start in the message body instead of the header
 sync_drafts = true  # upload drafts to the account's Drafts folder (default); false keeps them on this computer
+show_attachment_marker = false  # true marks messages with an attachment in the list
 images = "auto"  # "auto" (inline + blocked remote), or "off" (text placeholders)
 conversation_newest_parent = false  # true: a grouped conversation's parent is its newest message (children newest to oldest) instead of its oldest
 

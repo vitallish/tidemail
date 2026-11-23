@@ -255,6 +255,7 @@ type DisplayConfig struct {
 	MouseSupport            bool   `toml:"mouse_support"`
 	FilterLinks             bool   `toml:"filter_links"`
 	ShowSender              bool   `toml:"show_sender"`
+	ShowAttachmentMarker    bool   `toml:"show_attachment_marker"` // mark messages that have a real attachment in the list; off by default
 	ThreadedConversations   bool   `toml:"threaded_conversations"`
 	// ConversationNewestParent makes a conversation's newest message its
 	// parent, with children newest to oldest; by default the oldest is the parent.
