@@ -508,6 +508,7 @@ func (db *DB) migrate() error {
 	if err := db.ensureIntegerColumn("mailbox_prefs", "unified"); err != nil {
 		return err
 	}
+	db.Exec(`ALTER TABLE drafts ADD COLUMN forward_of TEXT NOT NULL DEFAULT ''`) //nolint:errcheck
 	if err := db.migrateMessageFTS(); err != nil {
 		return err
 	}
