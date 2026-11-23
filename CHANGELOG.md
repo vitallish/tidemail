@@ -47,6 +47,13 @@ All notable changes to TideMail are documented in this file.
   server**) it is served from a loopback-only local server and updates as you
   type, with no reload. See "Previewing a draft in the browser" in the guide.
 
+### Fixed
+
+- The read-only view of the quoted message (`F3` in a reply) wraps long lines and
+  URLs to the width of the text area instead of cutting them off at the edge, and
+  scrolls through the wrapped text. Copying (`y`) still gives the original text,
+  without added line breaks.
+
 ## v1.17.0
 
 ### Security
