@@ -911,6 +911,20 @@ affects every version since v1.10.0.
 
 ### Added
 
+- **Forward uses the quote marker.** With **Settings → Editor → Reply quote marker** on, a
+  forward starts with the same `⁑` line as a reply: the forwarded message keeps its
+  tables, lists and links, with a "Forwarded message" header block, and `F3`, `e` and
+  `F10` work on it. The draft remembers what it forwards (`drafts.forward_of`), not
+  as In-Reply-To. Attachments are carried as before. `tidemail send|draft create
+  --forward cache:ID [--quote marker|text|none]` does the same on the command line. (#20)
+- **Inline images in a reply's quote.** With the quote marker, the original's inline
+  (`cid:`) pictures can be carried into the quote instead of shown as alt text: `F10`
+  in the message (`i` in the `F3` view, or the command palette) switches it for this
+  message, **Settings → Editor → Quote inline images in replies**
+  (`compose_reply_quote_images`, off) sets the default, and `--quote-images` /
+  `--no-quote-images` do the same on the command line. PNG, JPEG and GIF parts cached
+  with the original, up to 5 MB; anything else keeps its alt text and never blocks a
+  send. (#19)
 - **Settings → General → Downloads folder** sets where saving attachments (`Ctrl+D`),
   the log and plugin reports starts. Left blank it follows `XDG_DOWNLOAD_DIR` (the
   variable, or `user-dirs.dirs`) and then `~/Downloads`. It is saved as `download_dir`
