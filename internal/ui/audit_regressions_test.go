@@ -219,6 +219,8 @@ func TestServerSearchFindsAndCachesUncachedMail(t *testing.T) {
 	m.initialLoading = false
 	account := config.AccountConfig{Name: "Personal", IMAPHost: "127.0.0.1", IMAPPort: listener.Addr().(*net.TCPAddr).Port, User: "test", Password: "password"}
 	m.cfg.Accounts = []config.AccountConfig{account}
+	// The test mail is dated 1970; the default date window would leave it out.
+	m.cfg.Display.ServerSearchWindowDays = 0
 	archive := db.Mailbox{AccountID: m.accounts[0].ID, Name: "Archive", Delimiter: "/"}
 	archive.ID, err = database.UpsertMailbox(archive)
 	if err != nil {

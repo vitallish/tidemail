@@ -2,20 +2,18 @@ package ui
 
 import (
 	"context"
-	"database/sql"
-	"errors"
 	"fmt"
-	"sort"
 	"strings"
 	"time"
 
 	"github.com/allisonhere/tidemail/internal/config"
 	"github.com/allisonhere/tidemail/internal/db"
 	imapClient "github.com/allisonhere/tidemail/internal/imap"
+	"github.com/allisonhere/tidemail/internal/mailapp"
 	tea "github.com/charmbracelet/bubbletea"
 )
 
-const serverSearchLimit = 25
+const serverSearchLimit = mailapp.ServerSearchLimit
 
 type serverSearchFolder struct {
 	mailbox db.Mailbox
@@ -74,6 +72,13 @@ func (m Model) startServerSearch() (tea.Model, tea.Cmd) {
 	}
 
 	query := m.serverSearchQuery()
+	// A server search is limited to the last N days unless the query has a date;
+	// the window is written into the search field so it can be edited.
+	query, _ = mailapp.WithWindowText(query, time.Now(), m.cfg.Display.ServerSearchWindowDays)
+	if _, _, err := mailapp.ServerCriteria(query, time.Now()); err != nil {
+		m.setStatus("Server search: "+err.Error(), true)
+		return m, m.clearStatusCmd()
+	}
 	if query != m.searchQuery {
 		m.clearMessages()
 		m.searchInput.SetValue(query)
@@ -121,20 +126,16 @@ func (m Model) startServerSearch() (tea.Model, tea.Cmd) {
 func searchServerFolder(ctx context.Context, database *db.DB, sessions *imapClient.SessionPool, folder serverSearchFolder, query string) ([]serverSearchMatch, bool, error) {
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
+	criteria, _, err := mailapp.ServerCriteria(query, time.Now())
+	if err != nil {
+		return nil, false, err
+	}
 	mailbox := folder.mailbox
 	var ids []int64
 	var capped bool
-	err := sessions.Do(ctx, folder.account, func(client *imapClient.Client) error {
-		ctx := uidWriteContext(ctx, database, mailbox.ID, mailbox.Name)
-		messages, validity, err := client.SearchTextWithValidity(ctx, mailbox.Name, query, serverSearchLimit+1)
-		if errors.Is(err, imapClient.ErrUIDValidityChanged) {
-			return fmt.Errorf("sync %s before searching it again: %w", mailbox.Name, err)
-		}
-		if err != nil {
-			return err
-		}
-		capped = len(messages) > serverSearchLimit
-		ids, err = database.CacheServerSearchMatches(ctx, mailbox.ID, validity, messages[:min(len(messages), serverSearchLimit)])
+	err = sessions.Do(ctx, folder.account, func(client *imapClient.Client) error {
+		var err error
+		ids, capped, err = mailapp.ServerSearchFolder(ctx, database, client, mailbox, criteria, serverSearchLimit)
 		return err
 	})
 	if err != nil {
@@ -158,7 +159,7 @@ func (m Model) finishServerSearch(result serverSearchDone) (tea.Model, tea.Cmd) 
 		m.serverSearchNote += fmt.Sprintf(" · %d unavailable", result.failed)
 	}
 	if result.capped > 0 {
-		m.serverSearchNote += fmt.Sprintf(" · %d limited to %d", result.capped, serverSearchLimit)
+		m.serverSearchNote += fmt.Sprintf(" · %d limited to %d (search again for more)", result.capped, serverSearchLimit)
 	}
 	m.searchPending = true
 	if result.searched == 0 {
@@ -168,33 +169,6 @@ func (m Model) finishServerSearch(result serverSearchDone) (tea.Model, tea.Cmd) 
 	}
 	m.serverSearchMatches = result.matches
 	return m, m.searchAllMessagesCmd(m.searchQuery)
-}
-
-func loadServerSearchMessages(database *db.DB, matches []serverSearchMatch, unreadFirst bool) ([]db.Message, error) {
-	messages := make([]db.Message, 0, len(matches))
-	for _, match := range matches {
-		msg, err := database.GetMessage(match.id)
-		if errors.Is(err, sql.ErrNoRows) {
-			continue // Deleted or moved after the results were cached.
-		}
-		if err != nil {
-			return nil, err
-		}
-		msg.AccountConfigID, msg.AccountName = match.accountID, match.account
-		msg.MailboxRawName, msg.MailboxName = match.mailbox, match.mailboxDisplay
-		messages = append(messages, msg)
-	}
-	sort.Slice(messages, func(i, j int) bool {
-		a, b := messages[i], messages[j]
-		if unreadFirst && a.Read != b.Read {
-			return !a.Read
-		}
-		if !a.Date.Equal(b.Date) {
-			return a.Date.After(b.Date)
-		}
-		return a.ID > b.ID
-	})
-	return messages, nil
 }
 
 func (m Model) searchScopeText() string {
