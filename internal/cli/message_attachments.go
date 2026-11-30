@@ -30,13 +30,13 @@ func runMessageAttachments(args []string, out, errOut io.Writer, jsonMode bool) 
 	fs.SetOutput(errOut)
 	fs.BoolVar(&jsonMode, "json", jsonMode, "Print a versioned JSON envelope")
 	agent := fs.Bool("agent", false, "Enforce attachments.read (also forced by "+agentEnv+"=1)")
-	dir := fs.String("out", "", "Required output directory (created if absent)")
+	dir := fs.String("out", "", "Output directory (created if absent); without it, list the numbered attachments")
 	fs.Usage = func() {
 		w := errOut
 		if hasHelpFlag(args) {
 			w = out
 		}
-		_, _ = fmt.Fprint(w, "Usage: tidemail messages attachments cache:ID --out DIR [--agent] [--json]\nExport all attachments, including inline parts. Uses cached bytes, otherwise IMAP.\nExisting files are preserved; duplicate names receive numeric suffixes.\nOptions may precede or follow the ID.\n")
+		_, _ = fmt.Fprint(w, "Usage: tidemail messages attachments cache:ID [--out DIR] [--agent] [--json]\nWithout --out, list the attachments a person would open, numbered for messages open --attachment N.\nWith --out, export all attachments, including inline parts. Uses cached bytes, otherwise IMAP.\nExisting files are preserved; duplicate names receive numeric suffixes.\nOptions may precede or follow the ID.\n")
 		fs.SetOutput(w)
 		fs.PrintDefaults()
 	}
@@ -47,8 +47,8 @@ func runMessageAttachments(args []string, out, errOut io.Writer, jsonMode bool) 
 	if err != nil {
 		return fail("invalid_arguments", err.Error(), 2)
 	}
-	if len(pos) != 1 || strings.TrimSpace(*dir) == "" {
-		return fail("invalid_arguments", "Provide one message ID and --out DIR.", 2)
+	if len(pos) != 1 {
+		return fail("invalid_arguments", "Provide one message ID, and --out DIR to export.", 2)
 	}
 	id, err := readID(pos[0])
 	if err != nil {
@@ -57,6 +57,18 @@ func runMessageAttachments(args []string, out, errOut io.Writer, jsonMode bool) 
 	cfg, err := config.Load()
 	if err != nil {
 		return fail("config_error", "Cannot load configuration.", 1)
+	}
+	if strings.TrimSpace(*dir) == "" {
+		// Listing is metadata from the cache (messages.metadata, as for messages list).
+		if agentMode(*agent) && !mailapp.Allowed(cfg, "messages.metadata") {
+			return fail("permission_denied", "Agent capability messages.metadata is not enabled in agent_permissions.", 3)
+		}
+		database, err := db.Open()
+		if err != nil {
+			return fail("database_error", "Cannot open the mail cache.", 1)
+		}
+		defer database.Close()
+		return runAttachmentAction(database, cfg, "attachments", pos[0], 0, jsonMode, out, errOut)
 	}
 	if agentMode(*agent) && !mailapp.Allowed(cfg, "attachments.read") {
 		return fail("permission_denied", "Agent capability attachments.read is not enabled in agent_permissions.", 3)

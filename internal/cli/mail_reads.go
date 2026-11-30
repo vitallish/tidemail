@@ -81,6 +81,10 @@ func RunMailRead(command string, args []string, out, errOut io.Writer) int {
 	if command == "messages" && action == "search" {
 		fs.BoolVar(server, "server", false, "Also search the mail servers (--account limits it to one) and cache up to 25 new matches per folder; repeat for the next 25. Contacts IMAP.")
 	}
+	attachmentN := new(int)
+	if command == "messages" && action == "open" {
+		fs.IntVar(attachmentN, "attachment", 0, "messages open: attachment number from 'messages attachments' (1-based)")
+	}
 	exact := fs.Bool("exact", false, "Search: match whole words and field values only, no implicit prefix on the last word (#tags still match by prefix)")
 	usageOut := errOut
 	if hasHelpFlag(args) {
@@ -135,15 +139,15 @@ func RunMailRead(command string, args []string, out, errOut io.Writer) int {
 	if *limit < 1 || *limit > 1000 || *offset < 0 {
 		return fail("invalid_arguments", "--limit must be 1–1000 and --offset must be nonnegative.", 2)
 	}
-	if ((command == "accounts" || command == "mailboxes") && action != "list") || (command == "messages" && action != "list" && action != "search" && action != "read" && action != "thread") || (command == "outbox" && action != "list" && action != "status") {
-		hint := map[string]string{"mailboxes": "list", "accounts": "list", "messages": "list, search, read, thread, or attachments", "outbox": "list or status"}[command]
+	if ((command == "accounts" || command == "mailboxes") && action != "list") || (command == "messages" && action != "list" && action != "search" && action != "read" && action != "thread" && action != "open") || (command == "outbox" && action != "list" && action != "status") {
+		hint := map[string]string{"mailboxes": "list", "accounts": "list", "messages": "list, search, read, thread, attachments, or open", "outbox": "list or status"}[command]
 		message := fmt.Sprintf("Unknown subcommand %q; %s supports %s.", action, command, hint)
 		if command == "messages" {
 			message += ` Search with: tidemail messages search "query".`
 		}
 		return fail("invalid_arguments", message, 2)
 	}
-	needsArgument := action == "thread" || action == "read" || action == "status" || action == "search"
+	needsArgument := action == "thread" || action == "read" || action == "status" || action == "search" || action == "open"
 	if (needsArgument && len(positionals) != 1) || (!needsArgument && len(positionals) != 0) {
 		return fail("invalid_arguments", "Provide exactly one ID or quoted search query for read, status, or search; lists take no positional arguments.", 2)
 	}
@@ -162,6 +166,9 @@ func RunMailRead(command string, args []string, out, errOut io.Writer) int {
 		}
 		if action == "search" {
 			capability = "messages.search"
+		}
+		if action == "open" {
+			capability = "attachments.open"
 		}
 	}
 	if *agent && !mailapp.Allowed(cfg, capability) {
@@ -253,6 +260,9 @@ func RunMailRead(command string, args []string, out, errOut io.Writer) int {
 			err = database.QueryRow(`SELECT accounts.config_id, accounts.name, mailboxes.name, CASE WHEN mailboxes.delimiter = '' THEN mailboxes.name ELSE COALESCE(NULLIF(mailboxes.display_name, ''), mailboxes.name) END FROM mailboxes JOIN accounts ON accounts.id=mailboxes.account_id WHERE mailboxes.id=?`, m.MailboxID).Scan(&accountID, &accountName, &mailboxName, &display)
 		}
 		return map[string]any{"id": fmt.Sprintf("cache:%d", m.ID), "cache_id": m.ID, "account_id": accountID, "account_name": accountName, "mailbox_id": m.MailboxID, "mailbox": mailboxName, "mailbox_display": display, "uid": m.UID, "message_id": m.MessageID, "subject": m.Subject, "from": m.From, "to": m.To, "cc": m.CC, "date": m.Date.Format(time.RFC3339), "read": m.Read, "starred": m.Starred, "has_attachment": m.HasAttachment}, err
+	}
+	if action == "open" {
+		return runAttachmentAction(database, cfg, action, positionals[0], *attachmentN, jsonMode, out, errOut)
 	}
 	if action == "read" || action == "thread" {
 		id, e := readID(positionals[0])

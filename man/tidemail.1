@@ -36,8 +36,12 @@ Validate a message and save it as a draft, or queue it with
 .B draft create
 Save a draft; it never authorizes delivery.
 .TP
-.B messages list | search | read | thread | attachments
+.B messages list | search | read | thread | attachments | open
 Read the cached mail.
+.B attachments
+without \-\-out numbers the openable attachments of one message (see ATTACHMENT EXPORT for \-\-out) and
+.B open \-\-attachment N
+opens one with the default program (agents need the attachments.open capability).
 .B list
 and
 .B search
