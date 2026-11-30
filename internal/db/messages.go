@@ -12,6 +12,7 @@ import (
 
 	"github.com/allisonhere/tidemail/internal/bodytext"
 	"github.com/allisonhere/tidemail/internal/mailtag"
+	"github.com/allisonhere/tidemail/internal/searchquery"
 )
 
 type Message struct {
@@ -190,7 +191,16 @@ func (db *DB) searchScopedMessages(query string, unreadFirst, unreadOnly bool, l
 		textMatch = ftsQueryPrefix(terms.Text, !terms.LastIsField)
 	}
 	match := searchMatch(terms, textMatch)
-	if scope == nil && match == "" && len(terms.Tags) == 0 {
+	// A query that uses one of the extended operators (OR, -term, dates, flags,
+	// body:) is compiled by searchquery; everything else keeps the code above.
+	var extWhere []string
+	var extArgs []any
+	if q := searchquery.Parse(query, time.Now()); q.HasExtensions(mode == searchInteractive) {
+		c := compileSearch(q)
+		match, extWhere, extArgs = c.match, c.where, c.args
+		terms = SearchTerms{}
+	}
+	if scope == nil && match == "" && len(terms.Tags) == 0 && len(extWhere) == 0 {
 		return nil, 0, nil
 	}
 	const columns = `messages.id, messages.mailbox_id, messages.uid, messages.message_id,
@@ -219,6 +229,8 @@ func (db *DB) searchScopedMessages(query string, unreadFirst, unreadOnly bool, l
 			args = append(args, exactArgs...)
 		}
 	}
+	where = append(where, extWhere...)
+	args = append(args, extArgs...)
 	if len(terms.Tags) > 0 {
 		expr, tagArgs := tagsWhere(terms.Tags)
 		where = append(where, expr)

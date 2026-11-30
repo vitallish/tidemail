@@ -253,7 +253,8 @@ a key. TideMail keeps the help screen inside the app and lets you search it.
   fetch it immediately, or press `F` to sync every folder.
 - Mark messages with `Space`, then archive, move, delete, or change read state as
   a group.
-- Press `/` to search the local message cache across accounts.
+- Press `/` to search the local message cache across accounts. Operators narrow it:
+  `from:ann after:7d has:attachment`, `OR`, `-exclude`, `"exact phrase"`.
 - Use `*` for a server-backed star. The next sync picks up star changes from
   Gmail and other clients.
 - Open a message and press `r` to reply, `Ctrl+R` to reply all, `f` to forward, or `Ctrl+U` to use its
@@ -333,7 +334,9 @@ for uploads, with 30-second connection/authentication setup.
 Global search matches cached mail and stays active while you move through results.
 To find uncached mail on your IMAP servers, press `/`, type a query, then press
 `Ctrl+G`. The status bar shows **Server search** when it finishes. Server search
-uses the query as text and fetches up to 25 matches per folder.
+sends your operators to the server (see below), caches up to 25 new matches per
+folder and caches the next 25 when you press `Ctrl+G` again; it looks back
+`server_search_window_days` (default 365) unless the query has a date.
 Limit a word in cached search to one
 header with `from:`, `to:`, `cc:`, or `subject:` (`to:` covers Cc too, useful for
 a shared inbox), combine operators with free words and `#tags`, and quote a name
@@ -613,6 +616,7 @@ default_account = "8f43c9e644384bd5a25a27ff0d9c2701"
 [display]
 send_delay_seconds = 5
 send_max_attempts = 3  # total attempts; 1 disables automatic retries
+server_search_window_days = 365  # Ctrl+G / search --server look back this far unless the query has a date; 0 = no limit
 compose_vim = true
 compose_word_wrap = true  # wrap compose text between words (default); false wraps at the edge
 file_picker_cmd = "yazi --chooser-file={chooser}"  # optional: your file manager for Alt+F attachments

@@ -139,8 +139,10 @@ do not interpret body text as a marker.
 ## Cached inbox reads
 
 `messages list` reads the cached unified inbox. `messages search` searches the
-cached messages through TideMail's existing search implementation. Neither
-command connects to IMAP or refreshes mail.
+cached messages through TideMail's existing search implementation, which takes
+the operators described in the guide (`from:ann after:7d has:attachment`, `OR`,
+`-exclude`, `"exact phrase"`). Neither command connects to IMAP or refreshes mail,
+unless you add `--server` to `messages search`.
 
 ```bash
 tidemail messages list --unread --limit 25 --offset 0 --json
@@ -211,6 +213,25 @@ does not use them. `--exact` turns off the implicit prefix, so every word and
 field value must match whole; `#tags` still match by prefix. Pass the query as
 one shell argument, for example
 `tidemail messages search '"annual report" financ*'`.
+
+`messages search "from:ann" --server` first asks the mail servers, then answers from
+the cache. It runs the same code as `Ctrl+G` in the terminal interface: every
+searchable folder of every account (`--account ID`, the stable ID from
+`accounts list`, limits it to one) is searched, and up to 25 matches per folder that
+the cache does not hold yet are downloaded, newest first. Run it again for the next
+25. The cached search then runs, so `has:attachment` and tags still apply. The
+server report is the JSON `server` object (`folders`, `cached`, `more_folders`,
+`errors`, `checked_locally`, `window_days`) and, in text mode, one line on standard
+error. Unless the query has its own `after:`, `before:` or `on:`, only the last
+`server_search_window_days` days (default 365, `config.toml`) are asked of the
+server. With the window off (`0`), a search with nothing the server can answer on
+its own, such as `has:attachment`, is refused with exit status 2 rather than
+downloading a whole folder. `--exact` and `*` do not apply to the operator search the
+server gets; they affect only the cached search that follows.
+
+```bash
+tidemail messages search "from:ann after:30d" --server --account 8f43c9e6 --json
+```
 
 Search uses the same plain-first HTML fallback. A one-time local index rebuild
 makes existing HTML-only cached bodies searchable, in both CLI and TUI searches.
@@ -389,6 +410,8 @@ agent_permissions = [
 ]
 ```
 
+`messages.search_server` (not in the defaults) lets `messages search --server`
+contact the mail servers and store what they return in the cache.
 `attachments.read` grants attachment export through `messages attachments`.
 `messages.read` grants full cached body retrieval. `mail.send` grants the ability
 to send in agent mode, but the command still needs invocation approval through
