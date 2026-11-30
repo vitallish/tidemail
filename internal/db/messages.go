@@ -199,7 +199,7 @@ func (db *DB) searchScopedMessages(query string, unreadFirst, unreadOnly bool, l
 	// body:) is compiled by searchquery; everything else keeps the code above.
 	var extWhere []string
 	var extArgs []any
-	if q := searchquery.Parse(query, time.Now()); q.HasExtensions() {
+	if q := searchquery.Parse(query, time.Now()); q.HasExtensions(mode == searchInteractive) {
 		c := compileSearch(q)
 		match, extWhere, extArgs = c.match, c.where, c.args
 		terms = SearchTerms{}
