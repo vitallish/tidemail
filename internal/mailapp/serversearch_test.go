@@ -69,11 +69,11 @@ func TestServerSearchSummaryNamesFailuresMoreAndLocalTerms(t *testing.T) {
 
 func TestTheWindowMakesBareAttachmentSearchesRunnable(t *testing.T) {
 	now := time.Now()
-	if _, _, err := ServerCriteria("has:attachment", now); err == nil {
+	if _, _, err := ServerCriteria(nil, "has:attachment", now); err == nil {
 		t.Error("without a window a bare has:attachment has nothing for the server")
 	}
 	windowed, _ := WithWindowText("has:attachment", now, 365)
-	if _, _, err := ServerCriteria(windowed, now); err != nil {
+	if _, _, err := ServerCriteria(nil, windowed, now); err != nil {
 		t.Errorf("with a window a bare has:attachment should reach the server: %v", err)
 	}
 }

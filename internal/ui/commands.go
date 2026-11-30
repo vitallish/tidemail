@@ -104,6 +104,7 @@ func (m Model) mainCommandItems() []commandItem {
 		{id: "delete-folder", label: "Delete selected folder", enabled: hasMailbox},
 		{id: "hide-folder", label: "Hide or unhide selected folder", enabled: hasMailbox},
 		{id: "show-hidden-folders", label: m.showHiddenFoldersLabel(), enabled: len(m.mailboxes) > 0},
+		{id: "related", label: "Show related messages (whole conversation, all folders)", enabled: m.commandMessage() != nil},
 		{id: "sync", label: "Sync current mailbox", enabled: hasMailbox},
 		{id: "sync-all", label: "Sync all mailboxes", enabled: len(m.mailboxes) > 0},
 		{id: "accounts", label: "Manage accounts", enabled: true},
@@ -267,6 +268,8 @@ func (m Model) executeCommand(id string) (tea.Model, tea.Cmd) {
 			cmd := m.setMessageReadCmd(*msg, !msg.Read, !msg.Read)
 			return m, cmd
 		}
+	case "related":
+		return m.showRelated()
 	case "sync":
 		if selected := m.selectedMailbox(); selected != nil {
 			return m, m.syncMailboxCmd(selected.ID, true)
