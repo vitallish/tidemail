@@ -91,11 +91,11 @@ func inlineMessage() OutgoingMessage {
 }
 
 func TestInlineImagesGoInRelatedInsideAlternative(t *testing.T) {
-	for _, mailSafe := range []bool{false, true} {
-		root := parseEntity(t, BuildEntity(inlineMessage(), mailSafe))
+	{
+		root := parseEntity(t, BuildEntity(inlineMessage()))
 		want := "multipart/alternative[text/plain, multipart/related[text/html, image/png]]"
 		if got := shape(root); got != want {
-			t.Fatalf("mailSafe=%v: structure = %s, want %s", mailSafe, got, want)
+			t.Fatalf("structure = %s, want %s", got, want)
 		}
 		related := root.children[1]
 		if related.params["type"] != "text/html" {
@@ -115,7 +115,7 @@ func TestInlineImagesGoInRelatedInsideAlternative(t *testing.T) {
 }
 
 func TestInlineImageBytesSurviveTheEncoding(t *testing.T) {
-	root := parseEntity(t, BuildEntity(inlineMessage(), false))
+	root := parseEntity(t, BuildEntity(inlineMessage()))
 	img := root.children[1].children[1]
 	var decoded bytes.Buffer
 	dec := newBase64Reader(img.body)
@@ -135,7 +135,7 @@ func TestInlineImageBytesSurviveTheEncoding(t *testing.T) {
 func TestInlineImagesWithAttachmentsStayInsideMixed(t *testing.T) {
 	msg := inlineMessage()
 	msg.Attachments = []Attachment{{Name: "data.csv", Data: []byte("a,b\n1,2\n")}}
-	root := parseEntity(t, BuildEntity(msg, false))
+	root := parseEntity(t, BuildEntity(msg))
 	want := "multipart/mixed[multipart/alternative[text/plain, multipart/related[text/html, image/png]], application/octet-stream]"
 	if got := shape(root); got != want {
 		t.Fatalf("structure = %s, want %s", got, want)
@@ -147,11 +147,11 @@ func TestInlineImagesWithAttachmentsStayInsideMixed(t *testing.T) {
 
 func TestMessagesWithoutInlineImagesAreUnchanged(t *testing.T) {
 	msg := OutgoingMessage{MessageID: "<id@example>", Body: "plain", HTMLBody: "<p>html</p>"}
-	if got, want := shape(parseEntity(t, BuildEntity(msg, false))), "multipart/alternative[text/plain, text/html]"; got != want {
+	if got, want := shape(parseEntity(t, BuildEntity(msg))), "multipart/alternative[text/plain, text/html]"; got != want {
 		t.Fatalf("got %s, want %s", got, want)
 	}
 	msg.Attachments = []Attachment{{Name: "a.txt", Data: []byte("x")}}
-	if got, want := shape(parseEntity(t, BuildEntity(msg, false))), "multipart/mixed[multipart/alternative[text/plain, text/html], application/octet-stream]"; got != want {
+	if got, want := shape(parseEntity(t, BuildEntity(msg))), "multipart/mixed[multipart/alternative[text/plain, text/html], application/octet-stream]"; got != want {
 		t.Fatalf("got %s, want %s", got, want)
 	}
 }
@@ -159,7 +159,7 @@ func TestMessagesWithoutInlineImagesAreUnchanged(t *testing.T) {
 func TestTwoInlineImagesKeepTheirOrderAndIDs(t *testing.T) {
 	msg := inlineMessage()
 	msg.InlineImages = append(msg.InlineImages, InlineImage{ContentID: "def456@tidemail.local", Name: "chart ünï.png", ContentType: "image/png", Data: []byte("second")})
-	related := parseEntity(t, BuildEntity(msg, false)).children[1]
+	related := parseEntity(t, BuildEntity(msg)).children[1]
 	if len(related.children) != 3 || related.children[1].h("Content-Id") != "<abc123@tidemail.local>" || related.children[2].h("Content-Id") != "<def456@tidemail.local>" {
 		t.Fatalf("order/ids: %s", shape(related))
 	}
