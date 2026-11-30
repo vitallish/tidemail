@@ -368,7 +368,9 @@ for uploads, with 30-second connection/authentication setup.
 Global search matches cached mail and stays active while you move through results.
 To find uncached mail on your IMAP servers, press `/`, type a query, then press
 `Ctrl+G`. The status bar shows **Server search** when it finishes. Server search
-uses the query as text and fetches up to 25 matches per folder.
+sends your operators to the server (see below), caches up to 25 new matches per
+folder and caches the next 25 when you press `Ctrl+G` again; it looks back
+`server_search_window_days` (default 365) unless the query has a date.
 Limit a word in cached search to one
 header with `from:`, `to:`, `cc:`, or `subject:` (`to:` covers Cc too, useful for
 a shared inbox), combine operators with free words and `#tags`, and quote a name
@@ -665,6 +667,7 @@ default_account = "8f43c9e644384bd5a25a27ff0d9c2701"
 [display]
 send_delay_seconds = 5
 send_max_attempts = 3  # total attempts; 1 disables automatic retries
+server_search_window_days = 365  # Ctrl+G / search --server look back this far unless the query has a date; 0 = no limit
 compose_vim = true
 compose_word_wrap = true  # wrap compose text between words (default); false wraps at the edge
 reply_focus_body = false  # true: Reply and Reply All start in the message body instead of the header

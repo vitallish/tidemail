@@ -82,11 +82,12 @@ func (q Query) Terms() []Term {
 }
 
 // HasExtensions reports whether the query uses anything beyond what the
-// interactive search already understood: an OR, an exclusion, a quoted phrase
-// (kept in word order, as upstream's command-line grammar does), a date, a flag
-// (has:/is:) or body:. Queries without these are left to the original search
+// interactive search already understood: an OR, an exclusion, a date, a flag
+// (has:/is:), body:, or, when phrases is true, a quoted phrase (kept in word
+// order, as upstream's command-line grammar does; that grammar passes false
+// because it already handles phrases and "phrase"* prefixes itself). Queries without these are left to the original search
 // code, so plain searches behave exactly as before.
-func (q Query) HasExtensions() bool {
+func (q Query) HasExtensions(phrases bool) bool {
 	if len(q.Problems) > 0 {
 		return true // a half-typed operator such as after:2026-0 is ours to drop
 	}
@@ -96,7 +97,7 @@ func (q Query) HasExtensions() bool {
 		}
 		for _, t := range c {
 			switch {
-			case t.Negate, t.Quoted:
+			case t.Negate, t.Quoted && phrases:
 				return true
 			case t.Field == Date, t.Field == HasAtt, t.Field == Unread, t.Field == Read, t.Field == Starred, t.Field == Body:
 				return true
