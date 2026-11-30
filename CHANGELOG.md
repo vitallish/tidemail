@@ -59,6 +59,16 @@ All notable changes to TideMail are documented in this file.
 ## v1.11.0
 
 ### Added
+- Server search (`Ctrl+G`) takes the search operators: words, `from:`, `to:`, `cc:`,
+  `subject:`, `body:`, dates, `is:unread`/`is:starred`, `OR` and `-` go to the IMAP
+  server as one search. Pressing `Ctrl+G` again caches the next 25 matches per
+  folder instead of the same newest 25, and the list is the cached search for the
+  query, so it grows. Unless the query has a date it asks only for the last
+  `server_search_window_days` days (default 365, **Settings → Editor**, `0` = no
+  limit); the window is written into the search field as `after:365d`.
+- `tidemail messages search QUERY --server [--account ID]` runs the same server
+  search from the command line, then answers from the cache. Agents need the
+  `messages.search_server` capability.
 
 - Custom themes. Save a TOML palette as `~/.config/tidemail/themes/<name>.toml`
   and pick it from the theme picker (`T`) or Settings; it is stored as
