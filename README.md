@@ -79,6 +79,405 @@ phishing link: its label names the bank, but it goes to another site.
 Linux and macOS builds are available for Intel and ARM.
 
 | Platform | Command |
+### Arch Linux
+
+TideMail is on the AUR as [`tidemail-bin`](https://aur.archlinux.org/packages/tidemail-bin),
+which packages the official release binary along with the TideMail icon and a
+desktop entry, so TideMail shows up in your app launcher (it opens in your
+default terminal):
+
+```bash
+yay -S tidemail-bin
+# or
+paru -S tidemail-bin
+```
+
+Updates come from your AUR helper — `yay -Syu` or `paru -Syu` alongside
+everything else, or `yay -S tidemail-bin` for just this one. Plain
+`pacman -Syu` will not do it: pacman skips packages it did not install from a
+sync repo, so it reports success and leaves TideMail where it was. TideMail
+notices it was installed this way and points you at the right command instead
+of trying to replace a root-owned binary itself.
+
+### Homebrew (Linux &amp; macOS)
+
+If you use [Homebrew](https://brew.sh), install TideMail with the following command:
+
+```bash
+brew install tidemail
+```
+
+### Nix
+
+The repository is a flake. Run TideMail without installing it:
+
+```bash
+nix run github:allisonhere/tidemail
+```
+
+To install it, add the flake as an input and use
+`inputs.tidemail.packages.${system}.default` (or apply
+`inputs.tidemail.overlays.default` and use `pkgs.tidemail`) in
+`environment.systemPackages` or `home.packages`. You can also run
+`nix profile install github:allisonhere/tidemail`. The package includes the
+man page, desktop entry, and icon, and adds `secret-tool`, `xdg-open`, and
+`notify-send` to the end of TideMail's `PATH` on Linux. Update it through Nix
+(`nix flake update`, or `nix profile upgrade`), not the in-app updater.
+
+`nix develop` opens a shell with Go, gopls, golangci-lint, and delve for
+working on TideMail.
+
+### FreeBSD
+
+Install the `tidemail` package:
+
+```bash
+pkg install tidemail
+```
+
+Or, build and install it from source:
+
+```bash
+cd /usr/ports/mail/tidemail
+make install clean
+```
+
+### Everywhere else
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/allisonhere/tidemail/main/install.sh | sh
+```
+
+The installer writes to `~/.local/bin` by default, so it should not ask for a
+system password. Set `INSTALL_DIR=/path/to/bin` on the `sh` command if you want
+a different writable destination. If an older `tidemail` earlier on `PATH`
+would still run first, the installer removes it when possible or prints the
+exact cleanup command.
+
+On Linux the installer also adds TideMail to your app launcher (icon and desktop
+entry under `~/.local/share`); it opens in your default terminal.
+
+The installer also puts a manual page in `~/.local/share/man/man1`, so
+`man tidemail` works. The page is built into the program: if you installed some
+other way, `tidemail man | man -l -` shows it, and `tidemail man > tidemail.1`
+saves it for you to install.
+
+You can also grab an archive from the
+[latest release](https://github.com/allisonhere/tidemail/releases/latest).
+
+### Windows (experimental)
+
+Download `tidemail-windows-x86_64.zip` (or `-aarch64` for ARM) from the
+[latest release](https://github.com/allisonhere/tidemail/releases/latest),
+unzip it, and run `tidemail.exe` from Windows Terminal or PowerShell. Things to
+know:
+
+- In-app updates are not available; download each new release by hand.
+- There is no system keychain support yet, so passwords and tokens are saved in
+  plain text in `%USERPROFILE%\.config\tidemail\config.toml`.
+- Windows is less tested than Linux and macOS. Please report anything that
+  misbehaves.
+
+## One screen, three useful panes
+
+The left pane holds accounts and folders. The upper-right pane shows the current
+message list. The reading pane stays below it, so opening a message never hides
+the rest of your inbox.
+
+![The three panes, with the theme picker open](images/tidemail.png)
+
+Use `j` and `k` to move. Press `Tab` to cross panes. Hit `?` whenever you forget
+a key. TideMail keeps the help screen inside the app and lets you search it.
+
+## A normal day in TideMail
+
+- Folders show as a tree. In the left pane press `n` to create a folder, `r` to
+  rename and `d` to delete the selected one, `H` to hide it locally, and
+  `Shift+K` / `Shift+J` to walk it up or down the tree: reorder it, move it into an open folder, or out of its parent; `>` nests it under the folder above (even an empty one) and `<` moves it back out. `Enter` or `←` / `→` collapse and expand
+  folders that have subfolders.
+  On servers without a folder hierarchy, names stay literal and flat: `n`
+  creates at the account root, and nesting is unavailable.
+- Rest on a folder to refresh a stale cache silently, press `Enter` or `s` to
+  fetch it immediately, or press `F` to sync every folder.
+- Mark messages with `Space`, then archive, move, delete, or change read state as
+  a group.
+- Press `/` to search the local message cache across accounts. Operators narrow it:
+  `from:ann after:7d has:attachment`, `OR`, `-exclude`, `"exact phrase"`.
+- Use `*` for a server-backed star. The next sync picks up star changes from
+  Gmail and other clients.
+- Open a message and press `r` to reply, `Ctrl+R` to reply all, `f` to forward, or `Ctrl+U` to use its
+  unsubscribe header.
+
+`Alt+D` deletes the selected message(s) forever, skipping Trash. It asks first, and only `y`
+confirms. On Gmail it also removes the message from All Mail and every label, and nothing is
+left in Trash. The six-second undo window below applies after you confirm.
+
+Delete, archive, and move wait six seconds before TideMail sends them to the
+server. `Ctrl+Z` restores the last queued action. The message leaves the list at once
+and stays hidden through folder switches, searches and reloads; the status bar
+shows the countdown and then a working pill until the server confirms. If the
+server refuses, or never answers within 90 seconds, the message comes back with
+an error. The cursor stays on its message unless that message was removed. Pending read/unread
+and destructive operations lock conflicting actions on the affected messages.
+Mailbox/account mark-all-read is blocked during conflicting operations: retry
+it when TideMail reports a pending operation. A confirmed delete with a local
+cache error stays hidden while later list reloads retry the cache cleanup.
+The pending state shows in the status bar as a yellow pill that drains like a
+fuel gauge over the six-second undo window (plain themes show the seconds left),
+then reads `deleting ⠋` while the server confirms and fades into a green
+confirmation pill, or a red one if it failed. Errors show as a red pill and every other status message as a green one. See
+[alert colors](docs/themes.md#alert-colors) for the exact colors.
+
+## Compose with the right address
+
+Compose starts in To with one sending address, ready for typing. With multiple
+accounts or additional addresses, it starts in From, which serves as a sender
+picker. Additional addresses use their account's SMTP login and drafts.
+Replies select a matching address from the original To or Cc header; reopened
+drafts keep their selected address. Edit an account to add comma-separated
+**Email Alias** addresses, which use the account's signature, or open
+**Identities** to add addresses with signatures of their own: one mailbox can
+send for several businesses, each with its own branding. See
+[Sending identities](docs/guide.md#sending-identities).
+
+A standalone `⁂` in the compose body marks where the selected account's (or
+identity's) signature will be added when sending, before quoted text by
+default. Move it to change the position, or delete it to send unsigned. Drafts preserve it; drafts without a
+marker, including older drafts, send without an added signature.
+
+To, CC, and BCC suggest saved contacts first. TideMail follows with addresses
+found in mail you have synced. You can manage contacts in the app and move them
+through vCard files.
+
+TideMail saves the draft while you type and keeps a copy in the account's server
+Drafts folder, so Gmail and your other devices show it. The upload waits until you
+stop typing, and closing the draft uploads it at once. Drafts set to PGP sign or
+encrypt are never uploaded. Turn it off with **Settings → Editor → Sync drafts to the
+server** (`sync_drafts = false`). A sent message waits five seconds by
+default, which gives `Ctrl+Z` time to reopen it. Set the delay to `0` if you want
+mail to leave at once. Failed sends retry up to three total attempts by default;
+change the limit under Settings → Editor. Set it to `1` to disable retries.
+
+Press `Alt+M` in the compose panel to maximize it across the full terminal or restore its compact size. New composers and reopened drafts start compact.
+
+The standard compose editor supports Shift-selection, clipboard shortcuts,
+undo and redo, word movement, and Home/End. Turn Vim mode on in Settings if you
+prefer commands such as `dw`, `dd`, `:w`, and `:q`.
+The compose body soft-wraps at word boundaries (with character fallback for long
+words and URLs) without adding line breaks to messages or saved drafts; turn it
+off in Settings → Editor → Wrap at word boundaries.
+
+## Mail state belongs to the server
+
+Read state, stars, archive, move, and delete sync through IMAP. TideMail keeps a
+local SQLite cache for speed and search, then reconciles it with the server on
+sync (downloading only what changed in a large mailbox). By default an account uses IMAP IDLE, so mail lands as the server
+announces it (`sync_minutes = 0`); interval polling stays available for servers
+that need it, and `-1` keeps an account manual-only.
+If a push account's server lacks IDLE, TideMail reports it and checks every five minutes.
+
+Drafts live under the selected sender account. Sent messages use that account's
+SMTP settings and are filed in its server-side Sent folder; Gmail's own SMTP
+filing is detected so it does not receive a duplicate. TideMail detects common
+Sent, Archive, and Trash folder names, including Gmail labels. Mark-all-read updates
+the server, including uncached mail. Incremental sync processes backlogs in bounded
+pages, and failed filter deletes keep the local message available.
+
+Draft saves are serialized; closing or sending waits for pending persistence, and
+save failures keep the composer open. Drafts reject ordinary message selection,
+archive, move, and read/star actions. SMTP submission allows up to ten minutes
+for uploads, with 30-second connection/authentication setup.
+
+## Search, links, and attachments
+
+Global search matches cached mail and stays active while you move through results.
+To find uncached mail on your IMAP servers, press `/`, type a query, then press
+`Ctrl+G`. The status bar shows **Server search** when it finishes. Server search
+sends your operators to the server (see below), caches up to 25 new matches per
+folder and caches the next 25 when you press `Ctrl+G` again; it looks back
+`server_search_window_days` (default 365) unless the query has a date.
+Limit a word in cached search to one
+header with `from:`, `to:`, `cc:`, or `subject:` (`to:` covers Cc too, useful for
+a shared inbox), combine operators with free words and `#tags`, and quote a name
+with spaces. TideMail remembers your last 30 searches: an empty search box lists
+them, `↑`/`↓` opens the list filtered to what you've typed, `Tab` completes, and
+`Ctrl+D` forgets one. Typing `#` lists the tags you can search for. The content pane can find text inside the open message,
+walk links, copy a visual selection, and save attachments to a folder you choose.
+
+Receipts keep item descriptions, quantities, and amounts in aligned columns,
+including totals with merged cells. Narrow reading panes show labelled records
+instead, so prices stay associated with their items.
+
+Newsletter cards stay together — each image next to its heading, description,
+and button — with a thin rule between neighbouring cards.
+
+TideMail renders HTML mail as terminal text. On terminals with Kitty graphics support
+(Ghostty, Kitty, Rio), images embedded in the message — CID parts, inline data
+URIs, and content-location references — are drawn as real raster images inline in
+the reading pane, scrolling with the document. They fit the pane and the sender's
+width and height without being stretched or enlarged, and are laid out again when
+you change the terminal font size. Images load in the background once you stop on
+a message, so moving through the list stays quick. Remote images
+stay blocked for privacy until you press `i`, which loads them for the message you
+are reading; `[display] images = "off"` forces text placeholders everywhere. On
+terminals without graphics support every image becomes a labelled text placeholder.
+
+Choose **Settings → Display → Reading → Images** (`Auto` or `Off`) and press
+`Ctrl+S` to save. The change takes effect immediately; remote images still require
+`i` to load. The setting also shows whether inline images are supported.
+
+TideMail picks the graphics mode from your terminal's environment, and
+recognises Herdr automatically. If that finds nothing (for example inside another
+terminal multiplexer), it asks the terminal at startup whether it supports Kitty
+graphics and uses them if it does, so no setup is needed. If images still show as
+text placeholders in a terminal that supports them, force the choice by launching
+with `TIDEMAIL_IMAGE_PROTOCOL=kitty` (or `none` to turn graphics off), for example
+`TIDEMAIL_IMAGE_PROTOCOL=kitty tidemail`.
+
+**foot and WezTerm: inline images are currently unsupported.** TideMail uses
+text placeholders there. foot supports Sixel images, but TideMail's renderer
+requires Kitty Unicode placeholders; WezTerm does not support those placeholders.
+Email text and attachment saving still work.
+
+Full headers are one `Ctrl+E` away, with SPF, DKIM, and DMARC results called out
+in color. `Ctrl+O` shows the complete message source, ready to copy.
+
+## Thunderbird / IMAP tags
+
+Press `e` to correct a message's classification. The Category choices include
+Important, Work, Personal, To Do, and Later. Selecting one with `Enter` also saves
+its Thunderbird-compatible tag to the mail server. Checked choices are already
+saved; `Space` toggles a tag without removing other assignments. Existing custom
+tags appear in the same choices after sync. Changes require a connection and
+server support. AI/JEV does not publish tags automatically.
+
+Find tags by keyword or name with `#tag`, including `#"To Do"`. Custom names and
+colors are local to each client; edit discovered tags in **Settings → Display →
+Tag names and colors**. Choose **Tag icons** under **Tag style** for colored,
+Thunderbird-like tag glyphs, with `#` when icons are disabled. Existing appearance
+settings stay unchanged. Tags also appear below the date and sender in the
+content pane; use **Show tags in message header** under **Settings → Display →
+Message tags** to hide that row only. See the [user guide](docs/guide.md#thunderbird--imap-mail-tags).
+
+Conversation grouping (`g`) now uses expandable message rows: `▸` / `▾` marks
+the parent, and children have muted tree connectors in the sender and subject
+columns. `Enter` expands/collapses a parent; on a child or single email it opens
+the reader. `Right` / `l` or `Tab` opens any selected email, including a parent.
+Each row previews only its own email. Delete, archive, move, star and `Space`
+affect only that email; explicit multi-selection remains available. Collapsed
+conversations show aggregate unread state; `x` marks all members read if any is
+unread, otherwise all unread. Expanded parents and children show and toggle only
+their own read state. Marking unread mail read advances to the next visible row;
+marking it unread does not. Confirmation and reloads retain that next target,
+while collapsed read actions keep their conversation closed. Explicit selections
+toggle individually without advancement. Expansion survives same-view refreshes;
+passive selection follows message identity. Unread Only still hides read history. See [Expandable conversations](docs/guide.md#expandable-conversations).
+
+With **Focus line** on, Up/Down moves the reading highlight. With it off,
+Up/Down scrolls one row. At the bottom, another Down selects the first LINKS
+entry. Arrows then move between entries without wrapping; Up from the first
+clears selection, and the next Up resumes scrolling. Selected LINKS entries
+keep their highlight and chevron in both modes.
+
+`o` or `Enter` opens a selected LINKS entry or a visible link deliberately focused
+with the keyboard. New messages start with no link selected. Clicking a LINKS
+entry selects it without opening it; ordinary body clicks and scrolling never
+open links. `Ctrl+B` views the whole message in your browser. These actions use
+**Browser command** from Settings → General when one is set.
+
+View in Browser (`Ctrl+B`) works from the message list or reading pane. It fetches
+the original message without marking it read and opens its HTML as a private local
+`.html` file in your browser: the **Browser command** from Settings → General when
+one is set, otherwise the system default (`xdg-open` on Linux). Messages without
+HTML show a status message. Links are preserved. Remote content is blocked so
+opening a message does not load tracking pixels: remote images, scripts, frames,
+stylesheets, and web fonts are left out, and the status line reports how many
+remote images were dropped. Press `Ctrl+B` again right away to reopen the message
+with remote images loaded; this tells the sender the message was opened, so it only
+happens when you ask. Embedded CID images are not exported. Exports are
+written to a private per-user folder in the system temporary directory and
+deleted automatically after an hour (older ones are also pruned when TideMail
+starts).
+
+Link destinations containing terminal controls or Unicode line/paragraph separators
+are rejected, and link labels stay on one row. Bare carriage returns are removed
+from displayed mail while CRLF line breaks are retained.
+
+With **Actionable links** enabled, the reader's **LINKS** section uses anchor text
+or image descriptions. `Ctrl+N` / `Alt+N` and `Alt+P` move the visible selection
+and scroll it into view. The first Next selects the first entry; the first Previous
+selects the last. `o` or `Enter` opens the selected destination; `Ctrl+C` on a LINKS
+row copies its full URL when no text selection is active. Email actions appear
+as `[mailto: description]` and open TideMail's composer using the source message's
+account, including in Unified Inbox. Your default sender is the fallback if that
+account is unavailable. Recipients, subject, and body can be prefilled; your
+signature is inserted at the `⁂` marker when you send. Nothing is sent until you
+choose to send.
+Each entry shows its real destination host in parentheses, and a
+label that names a different site than the link goes to is marked with `!`, so a label
+cannot hide where a link leads. HTML resource and metadata URLs are excluded from LINKS, as are links that
+only wrap a hidden or 1x1 tracking pixel.
+
+## Optional AI tools
+
+Connect OpenAI, Claude, Gemini, or a local Ollama server if you want message
+summaries and a compose proofread. TideMail can also turn a plain-language mail
+rule into a local filter that runs without an AI call for each message. Rules
+can test tags (`move #billing mail to !Receipts`); type `#` for a colored list of
+the tags you can use and `!` for a list of folders. You can also build a filter
+by hand in a form, with no AI. Find them under **Settings → Filters**; press `e`
+in the filter list to edit a rule, and deleting one takes two presses of `d`.
+**Retention** (the second tab in Manage filters) moves old mail out of a folder on a
+schedule, for example alerts to Trash after two weeks, and never deletes it.
+
+AI stays off until you configure a provider.
+
+## Experimental plugins
+
+TideMail can run external plugins from
+`$XDG_CONFIG_HOME/tidemail/plugins/` (or `~/.config/tidemail/plugins/` when
+`XDG_CONFIG_HOME` is unset). Plugins
+receive message metadata, never message bodies, and can add annotations such as
+`needs_reply=true` or `category=shipping`. TideMail uses those annotations for
+tags and views such as **Needs You**, while keeping the original plugin output
+inspectable. Press `e` on a message to correct its classification locally; plugin reruns
+do not erase your correction. Result cards can offer `u` when TideMail itself
+finds an unsubscribe option; the plugin never receives the link, and TideMail still
+shows its normal confirmation before acting. Report plugins (press `enter` on one in **Plugins
+(experimental)**) can ask TideMail read-only questions, such as message volume
+or category totals, and show the answer; they never see message bodies or get
+database access. Plugins can also open **screens** (lists and forms that TideMail draws
+in its own windows and theme) or hand the terminal to a program you approve once;
+see [Plugin screens](docs/plugins/ui.md). **Theme Studio**, built from this repository,
+uses screens to manage your [custom themes](docs/themes.md#theme-studio).
+
+Administer installed plugins directly in **Settings → Plugins**. Select a
+plugin and press `s` to edit its settings in the right-hand pane.
+
+To install one, open **Settings → Plugins** and press `b` to browse the
+official [TideMail plugin collection](https://github.com/allisonhere/tidemail-plugins):
+`i` installs, `u` updates, `x` removes. TideMail shows the permissions first and
+checks the download's checksum. You can also copy a plugin's binary and
+`plugin.toml` into the plugins directory by hand.
+The full user guide is in [docs/guide.md](docs/guide.md#plugins-experimental).
+
+If you are writing a plugin, start with the
+[Plugin API getting-started guide](docs/plugins/getting-started.md), then see
+[the developer tools guide](docs/plugins/developer-tools.md) for the
+`scaffold → build → validate → test` workflow, and see
+the [protocol](docs/plugins/protocol.md), [manifest](docs/plugins/manifest.md),
+and [permissions](docs/plugins/permissions.md) references. Reports and
+read-only queries are covered in [queries](docs/plugins/queries.md) and
+[analytics](docs/plugins/analytics.md). Complete local examples are in
+[examples/plugins/example](examples/plugins/example/) and
+[examples/plugins/analytics](examples/plugins/analytics/). The
+[PGP plugin](https://github.com/allisonhere/tidemail-plugins/tree/main/plugins/pgp)
+shows the `message_raw` and `message_compose` permissions.
+A plugin with the `contacts_read` permission can serve as an external address book: name it under `[contacts] provider` and press `Ctrl+T` in a recipient field.
+
+## Keys worth learning
+
+| Key | Action |
 |---|---|
 | Arch Linux (AUR) | `yay -S tidemail-bin` |
 | openSUSE Tumbleweed | `sudo zypper install tidemail` |
@@ -125,6 +524,85 @@ tidemail messages attachments cache:123 --out ~/invoices --json
 tidemail draft create --to me@example.com --subject "Draft" --body-file note.md
 tidemail send --to me@example.com --subject "Hello" --body "Hello" --yes
 tidemail outbox process --json                  # deliver queued mail, e.g. from cron
+Maintainers and source-build developers: see [Google OAuth registration and
+release setup](docs/google-oauth.md) for the approval and release checklist.
+
+### Outlook
+
+Provider **Outlook** covers **Outlook.com, Hotmail, and Microsoft 365 / Exchange
+Online**. Microsoft dropped basic auth for these, so the account signs in with
+OAuth — but it needs no setup: TideMail uses Thunderbird's shared public client.
+Add the account, keep the **Auth** row on *OAuth*, press `Ctrl+O`, open the
+copied URL, approve, and paste the `https://localhost/?code=…` URL the browser
+lands on into the **Code** field. Set `TIDEMAIL_MS_CLIENT_ID` to your own Azure
+app to get the device-code flow instead. M365 work/school mailboxes need IMAP
+enabled by an admin (`Set-CASMailbox -ImapEnabled $true`).
+
+### On-premises Exchange Server
+
+A self-hosted Exchange server (2016/2019/SE) is **not** the Outlook provider — it
+does not use Microsoft's cloud sign-in. Use the **Custom** provider with your
+server's IMAP/SMTP hostname and your normal username and password; on-prem
+Exchange still accepts basic auth over TLS. TideMail cannot connect to an on-prem
+server that has disabled basic auth and requires NTLM or Kerberos (GSSAPI).
+
+### Shared mailboxes (delegated access)
+
+A Microsoft 365 shared mailbox you access by delegation (no login of its own)
+can accept its own address for IMAP while requiring your own account's login
+for SMTP. Set **SMTP User** in the account form (or `smtp_user` in
+`config.toml`) to your login; it overrides `user` for SMTP only, so IMAP keeps
+using the shared address. Leave it blank for ordinary accounts — it falls back
+to `user`.
+
+A provider that issues a separate password for sending (for example one app
+password per protocol) works the same way: set **SMTP Password** under
+Advanced (or `smtp_password`) and it is used for SMTP only. Blank reuses the
+account password. It is kept in the system keychain like the account password.
+
+```toml
+theme = "lavender-fields-forever"
+# With theme = "match-system", follow the desktop light/dark setting using:
+# theme_light = "catppuccin-latte"
+# theme_dark = "catppuccin-mocha"
+# The account new messages are sent from, and the one focused at startup.
+# Holds an account id, so renaming or reordering never moves it. Omit it and
+# TideMail uses the first account below. Set it with Space in Accounts.
+default_account = "8f43c9e644384bd5a25a27ff0d9c2701"
+
+[display]
+send_delay_seconds = 5
+send_max_attempts = 3  # total attempts; 1 disables automatic retries
+server_search_window_days = 365  # Ctrl+G / search --server look back this far unless the query has a date; 0 = no limit
+compose_vim = true
+compose_word_wrap = true  # wrap compose text between words (default); false wraps at the edge
+reply_focus_body = false  # true: Reply and Reply All start in the message body instead of the header
+sync_drafts = true  # upload drafts to the account's Drafts folder (default); false keeps them on this computer
+images = "auto"  # "auto" (inline + blocked remote), or "off" (text placeholders)
+conversation_newest_parent = false  # true: a grouped conversation's parent is its newest message (children newest to oldest) instead of its oldest
+
+[[account]]
+id = "8f43c9e644384bd5a25a27ff0d9c2701" # generated by TideMail; do not copy or edit
+name = "Personal"
+imap_host = "imap.example.com"
+imap_port = 993
+imap_tls = true
+smtp_host = "smtp.example.com"
+smtp_port = 587
+smtp_tls = true
+user = "mira@example.com"
+from = "Mira Chen <mira@example.com>"  # optional, but a name alone is not an address
+aliases = "Work <mira@work.example>, mira@another.example" # additional From addresses
+signature = """
+Mira
+Sent with TideMail"""
+sync_minutes = 0  # push via IMAP IDLE; N polls every N min, -1 is manual only
+
+[[account.identity]]  # optional: another From with its own signatures
+from = "Mira Chen <mira@studio.example>"
+signature = """
+Mira
+Studio"""             # blank uses the account's signature
 ```
 
 `send` saves a draft unless you pass `--yes`, which queues the message with
