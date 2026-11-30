@@ -303,6 +303,9 @@ All notable changes to TideMail are documented in this file.
   (`compose_preview_server = true`, or **Settings → Editor → Live preview
   server**) it is served from a loopback-only local server and updates as you
   type, with no reload. See "Previewing a draft in the browser" in the guide.
+- `reply_focus_body` in `[display]` (also **Settings → Editor → Reply opens in the
+  body**): reply and reply all open with the caret in the message body, above the
+  quote, instead of on the first header field. Off by default; forward is unchanged.
 - Passwords, AI API keys, and OAuth refresh tokens are now actually saved to
   the macOS Keychain, via `security`, the same way Linux already uses
   `secret-tool`. Previously macOS had no working backend and every secret
