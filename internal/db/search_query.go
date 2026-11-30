@@ -18,8 +18,6 @@ type compiledSearch struct {
 	args  []any    // arguments for where
 }
 
-func (c compiledSearch) empty() bool { return c.match == "" && len(c.where) == 0 }
-
 // ftsColumns maps a text field to the messages_fts columns it searches, from
 // upstream's operator table plus body:. to: covers Cc as well, as upstream
 // does; cc: is Cc alone.

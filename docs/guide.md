@@ -225,15 +225,25 @@ servers for the current query** from the command palette after pressing Enter.
 `Ctrl+G` searches servers only while message search is open (in Compose it runs
 the grammar check).
 
-TideMail sends the query as text to each configured account's known mail folders,
-skipping Drafts. Server matching depends on the provider and treats local
-operators like `#tags` and `from:` as text, so plain words work best. It
-downloads up to 25 of the newest matches per folder without marking them read.
+TideMail turns the query into an IMAP search and sends it to each configured
+account's known mail folders, skipping Drafts. Words, `from:`, `to:`, `cc:`,
+`subject:`, `body:`, dates, `is:unread`/`is:starred`, `OR` and `-` go to the server;
+`#tags` and `has:attachment` cannot be asked of a server, so they are applied to the
+cached results afterwards (a search with nothing else to ask is refused). Server
+matching depends on the provider. It downloads up to 25 of the newest matches per
+folder that are not cached yet, without marking them read; press `Ctrl+G` again for
+the next 25.
+
+Unless the query has its own `after:`, `before:` or `on:`, only mail from the last
+365 days is asked for. The window is written into the search field as `after:365d`
+so you can change or delete it. Set it with **Settings → Editor → Server search
+window (days)** or `server_search_window_days` in `[display]`; `0` means no limit.
 
 The status bar shows **Searching servers…** and then **Server search**, noting how
-many folders were unavailable or limited to 25. The list then shows the server's
-matches. If they were all downloaded already, it can look much like the cached
-results. Each folder has 20 seconds to answer and the whole search has two
+many folders were unavailable or limited to 25. The list then shows the cached
+search for your query, which includes the matches of earlier server searches, so it
+grows as you press `Ctrl+G` again. A server match whose text the local index
+tokenises differently can be missing from it. Each folder has 20 seconds to answer and the whole search has two
 minutes. If no folder can be searched, the cached results come back with an error.
 Editing the query resumes cached search. Esc exits and cancels an in-progress
 search.
@@ -1142,6 +1152,7 @@ default_account = "8f43c9e644384bd5a25a27ff0d9c2701"
 [display]
 send_delay_seconds = 5
 send_max_attempts = 3
+server_search_window_days = 365  # server search only asks for the last N days unless the query has a date; 0 = no limit
 images = "auto"  # "auto" (inline + blocked remote), or "off" (text placeholders)
 
 [[account]]
