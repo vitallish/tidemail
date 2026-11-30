@@ -175,7 +175,7 @@ func TestBuiltMessageIsRelatedAndPlainPartHasNoImageReferences(t *testing.T) {
 		t.Fatal(err)
 	}
 	msg.EnsureIdentity("sender@example.com")
-	raw := string(smtp.BuildEntity(msg, false))
+	raw := string(smtp.BuildEntity(msg))
 	for _, want := range []string{"multipart/related", "Content-Id: <" + msg.InlineImages[0].ContentID + ">", "Content-Disposition: inline"} {
 		if !strings.Contains(raw, want) {
 			t.Errorf("built message lacks %q", want)
