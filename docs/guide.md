@@ -236,7 +236,10 @@ servers for the current query** from the command palette after pressing Enter.
 the grammar check).
 
 TideMail turns the query into an IMAP search and sends it to each configured
-account's known mail folders, skipping Drafts. Words, `from:`, `to:`, `cc:`,
+account's known mail folders, skipping Drafts. An account with an All Mail folder
+(Gmail, Proton Bridge) is searched there, plus Spam and Trash, instead of in every
+label: All Mail holds the rest, Sent included, and each folder costs a round trip.
+Words, `from:`, `to:`, `cc:`,
 `subject:`, `body:`, dates, `is:unread`/`is:starred`, `OR` and `-` go to the server;
 `#tags` and `has:attachment` cannot be asked of a server, so they are applied to the
 cached results afterwards (a search with nothing else to ask is refused). Server
@@ -252,7 +255,9 @@ window (days)** or `server_search_window_days` in `[display]`; `0` means no limi
 The status bar shows **Searching servers…** and then **Server search**, noting how
 many folders were unavailable or limited to 25. The list then shows the cached
 search for your query, which includes the matches of earlier server searches, so it
-grows as you press `Ctrl+G` again. A server match whose text the local index
+grows as you press `Ctrl+G` again. A message that is in several folders (an
+All Mail copy next to its Inbox copy) is listed once per account, matched by
+Message-ID. A server match whose text the local index
 tokenises differently can be missing from it. Each folder has 20 seconds to answer and the whole search has two
 minutes. If no folder can be searched, the cached results come back with an error.
 Editing the query resumes cached search. Esc exits and cancels an in-progress
