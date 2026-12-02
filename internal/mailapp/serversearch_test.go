@@ -95,3 +95,13 @@ func TestWithWindowTextAppendsOnlyWhenTheWindowApplies(t *testing.T) {
 		t.Errorf("window 0 changed the query: %q", got)
 	}
 }
+
+func TestRelatedHeaderTermsStayFewAndSkipRepeats(t *testing.T) {
+	terms := relatedHeaderTerms(db.RelatedAnchors{Self: "<s@x>", Root: "<r@x>", Parent: "<r@x>"})
+	if len(terms) != 4 { // References r, References s, In-Reply-To s, Message-ID r (parent repeats root)
+		t.Fatalf("%d terms: %+v", len(terms), terms)
+	}
+	if got := relatedHeaderTerms(db.RelatedAnchors{Self: "<s@x>"}); len(got) != 2 {
+		t.Errorf("a root message needs References and In-Reply-To of itself only, got %+v", got)
+	}
+}

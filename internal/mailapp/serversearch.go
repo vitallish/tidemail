@@ -107,16 +107,15 @@ func WithWindowText(query string, now time.Time, windowDays int) (string, bool) 
 	return strings.TrimSpace(query) + fmt.Sprintf(" after:%dd", windowDays), true
 }
 
-// relatedIDLimit caps how many Message-IDs one related: search sends to the
-// server; each becomes three header searches.
-const relatedIDLimit = 20
-
 // expandRelated replaces each related:<id> term with header searches the server
-// can run: for every Message-ID in that message's conversation (its own and the
-// ones it references or is referenced by), a Message-ID, References or
-// In-Reply-To header containing it. That finds ancestors and replies the cache
-// lacks; once downloaded, the local conversation search includes them. A
-// negated related: is left alone and filtered locally.
+// can run. A header search is a substring scan the server cannot index, so the
+// count matters (up to 60 of them per folder made this slow on Bridge and
+// Gmail): at most five, built from the message's anchors. Replies name the
+// thread root in References, so References:<root> and References:<self> find
+// the descendants; Message-ID:<root> and Message-ID:<parent> find the
+// ancestors; In-Reply-To:<self> catches replies that lack a References header.
+// Once downloaded, the local conversation search links everything. A negated
+// related: is left alone and filtered locally.
 func expandRelated(database *db.DB, q searchquery.Query) (searchquery.Query, error) {
 	var out searchquery.Query
 	out.Problems = q.Problems
@@ -134,21 +133,14 @@ func expandRelated(database *db.DB, q searchquery.Query) (searchquery.Query, err
 			if err != nil {
 				continue
 			}
-			tokens, err := database.RelatedMessageIDTokens(id)
+			anchors, err := database.RelatedServerAnchors(id)
 			if err != nil {
 				return q, err
 			}
-			if len(tokens) == 0 {
+			if anchors.Self == "" && anchors.Root == "" {
 				return q, fmt.Errorf("message %d is not in the cache, or has no Message-ID to follow", id)
 			}
-			if len(tokens) > relatedIDLimit {
-				tokens = tokens[:relatedIDLimit]
-			}
-			for _, token := range tokens {
-				for _, header := range []string{"Message-ID", "References", "In-Reply-To"} {
-					expanded = append(expanded, searchquery.Term{Field: searchquery.HeaderMatch, Key: header, Value: token})
-				}
-			}
+			expanded = append(expanded, relatedHeaderTerms(anchors)...)
 		}
 		if len(expanded) > 0 {
 			out.Clauses = append(out.Clauses, expanded)
@@ -273,4 +265,24 @@ func pluralForm(n int, one, many string) string {
 		return one
 	}
 	return many
+}
+
+// relatedHeaderTerms lists the header searches for one message's anchors,
+// skipping empty and repeated ones.
+func relatedHeaderTerms(a db.RelatedAnchors) []searchquery.Term {
+	var terms []searchquery.Term
+	seen := map[string]bool{}
+	add := func(header, value string) {
+		if value == "" || seen[header+value] {
+			return
+		}
+		seen[header+value] = true
+		terms = append(terms, searchquery.Term{Field: searchquery.HeaderMatch, Key: header, Value: value})
+	}
+	add("References", a.Root)
+	add("References", a.Self)
+	add("In-Reply-To", a.Self)
+	add("Message-ID", a.Root)
+	add("Message-ID", a.Parent)
+	return terms
 }

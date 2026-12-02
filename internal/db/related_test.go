@@ -110,22 +110,26 @@ func TestRelatedMessagesFollowReplyHeadersAcrossFolders(t *testing.T) {
 	}
 }
 
-func TestRelatedMessageIDTokensIncludeIDsWhoseMailIsNotCached(t *testing.T) {
+func TestRelatedServerAnchorsAreFewAndCoverTheThread(t *testing.T) {
 	f := newRelatedFixture(t)
-	// a-late names <A3@x> as its parent; a reply to a message we never cached
-	// still tells us that message's ID.
 	d := f.DB
 	box, _ := d.UpsertMailbox(Mailbox{AccountID: 1, Name: "INBOX", Delimiter: "/"})
-	if err := d.UpsertMessage(Message{MailboxID: box, UID: 900, Subject: "Re: gone", MessageID: "<R1@x>", InReplyTo: "<missing@x>", References: "<missing@x>"}); err != nil {
+	// A reply to a message we never cached: its References still name the root
+	// and parent, which is what a server search needs.
+	if err := d.UpsertMessage(Message{MailboxID: box, UID: 900, Subject: "Re: gone", MessageID: "<R1@x>", InReplyTo: "<P@x>", References: "<Root@x> <P@x>"}); err != nil {
 		t.Fatal(err)
 	}
 	id, _ := d.MessageIDByUID(box, 900)
-	got, err := d.RelatedMessageIDTokens(id)
+	got, err := d.RelatedServerAnchors(id)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(got, []string{"<missing@x>", "<r1@x>"}) {
-		t.Errorf("tokens = %v", got)
+	want := RelatedAnchors{Self: "<r1@x>", Root: "<root@x>", Parent: "<p@x>"}
+	if got != want {
+		t.Errorf("anchors = %+v, want %+v", got, want)
+	}
+	if none, _ := d.RelatedServerAnchors(999999); none != (RelatedAnchors{}) {
+		t.Errorf("uncached message gave %+v", none)
 	}
 }
 
