@@ -26,9 +26,12 @@ corpus, so they cannot drift.
 
 ## Beyond the cache (server)
 `Ctrl+G` / `--server` on a `related:` search first expands the term into IMAP
-header searches over the Message-IDs the closure knows (the message's own, and
-every ID it references or is referenced by; at most 15 IDs): `HEADER Message-ID`,
-`HEADER References` and `HEADER In-Reply-To` for each, ORed. Matches the cache
+at most five IMAP header searches, ORed, built from the message's own
+headers: `References` of the thread root and of the message, `In-Reply-To` of the
+message, `Message-ID` of the root and of the parent. (The first version sent
+three searches for each of up to 20 IDs in the closure; a header search is an
+unindexed substring scan, and 60 of them per folder were too slow on a real
+mailbox, 2026-12-01, #33.) Matches the cache
 lacks are downloaded (existing server-search rules and caps), then the local
 closure runs again and now includes them. One round only: a newly downloaded
 message may reference further IDs; pressing again follows them. Gmail's All Mail

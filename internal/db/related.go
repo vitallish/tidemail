@@ -140,11 +140,37 @@ func (db *DB) RelatedMessageIDs(id int64) ([]int64, error) {
 	return rows, err
 }
 
-// RelatedMessageIDTokens returns the normalized Message-IDs (with angle
-// brackets) of message id's conversation: its own and every one it references
-// or is referenced by, including ones whose messages are not cached. Server
-// search uses them to look for the rest.
-func (db *DB) RelatedMessageIDTokens(id int64) ([]string, error) {
-	_, ids, err := db.relatedComponent(id)
-	return ids, err
+// RelatedAnchors are the few Message-IDs a server search needs to find the rest
+// of a conversation without scanning headers once per ID: replies carry the
+// thread root in References, so the root and the message itself find every
+// descendant, and the root and parent find the ancestors. Empty when unknown.
+type RelatedAnchors struct {
+	Self, Root, Parent string
+}
+
+// RelatedServerAnchors returns the anchors of message id, from its own headers
+// (not the whole conversation, which can be hundreds of IDs). A message that is
+// not cached, or has no Message-ID and no references, yields zero anchors.
+func (db *DB) RelatedServerAnchors(id int64) (RelatedAnchors, error) {
+	var mid, inReplyTo, refs string
+	err := db.QueryRow(`SELECT message_id, in_reply_to, references_text FROM messages WHERE id = ?`, id).Scan(&mid, &inReplyTo, &refs)
+	if err == sql.ErrNoRows {
+		return RelatedAnchors{}, nil
+	}
+	if err != nil {
+		return RelatedAnchors{}, err
+	}
+	a := RelatedAnchors{Self: normalizeRelatedID(mid)}
+	chain := relatedIDList(refs)
+	if len(chain) == 0 {
+		chain = relatedIDList(inReplyTo)
+	}
+	if len(chain) > 0 {
+		a.Root = chain[0]
+		a.Parent = chain[len(chain)-1]
+	}
+	if parents := relatedIDList(inReplyTo); len(parents) > 0 {
+		a.Parent = parents[len(parents)-1]
+	}
+	return a, nil
 }
