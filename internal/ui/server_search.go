@@ -57,10 +57,15 @@ func (m Model) startServerSearch() (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	var folders []serverSearchFolder
+	// mailapp picks the folders (an All Mail folder replaces the rest of its
+	// account); Drafts are local only.
+	var boxes []db.Mailbox
 	for _, mailbox := range m.mailboxes {
-		if hasFlag(mailbox.Flags, "\\Noselect") || m.isDraftsMailbox(mailbox) {
-			continue
+		if !m.isDraftsMailbox(mailbox) {
+			boxes = append(boxes, mailbox)
 		}
+	}
+	for _, mailbox := range mailapp.ServerSearchMailboxes(boxes) {
 		account, err := m.accountCfgForMailbox(mailbox.ID)
 		if err == nil && account.IMAPHost != "" {
 			folders = append(folders, serverSearchFolder{mailbox, account})

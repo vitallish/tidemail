@@ -3,6 +3,7 @@ package mailapp
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -93,5 +94,23 @@ func TestWithWindowTextAppendsOnlyWhenTheWindowApplies(t *testing.T) {
 	}
 	if got, added := WithWindowText("from:ann", now, 0); added || got != "from:ann" {
 		t.Errorf("window 0 changed the query: %q", got)
+	}
+}
+
+func TestServerSearchAsksAllMailWhereAnAccountHasOne(t *testing.T) {
+	boxes := []db.Mailbox{
+		{AccountID: 1, Name: "INBOX"}, {AccountID: 1, Name: "Work", Flags: []string{`\HasNoChildren`}},
+		{AccountID: 1, Name: "[Gmail]/All Mail", Flags: []string{`\All`}}, {AccountID: 1, Name: "[Gmail]/Sent Mail", Flags: []string{`\Sent`}},
+		{AccountID: 1, Name: "[Gmail]/Spam", Flags: []string{`\Junk`}}, {AccountID: 1, Name: "[Gmail]/Trash", Flags: []string{`\Trash`}},
+		{AccountID: 1, Name: "Drafts", Flags: []string{`\Drafts`}},
+		{AccountID: 2, Name: "INBOX"}, {AccountID: 2, Name: "Sent", Flags: []string{`\Sent`}}, // no All Mail: every folder
+	}
+	var got []string
+	for _, mb := range ServerSearchMailboxes(boxes) {
+		got = append(got, fmt.Sprintf("%d:%s", mb.AccountID, mb.Name))
+	}
+	want := "1:[Gmail]/All Mail,1:[Gmail]/Spam,1:[Gmail]/Trash,2:INBOX,2:Sent"
+	if strings.Join(got, ",") != want {
+		t.Errorf("folders = %v, want %s", got, want)
 	}
 }

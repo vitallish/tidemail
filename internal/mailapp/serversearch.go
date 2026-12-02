@@ -120,6 +120,39 @@ func SearchableMailboxes(boxes []db.Mailbox) []db.Mailbox {
 	return out
 }
 
+// ServerSearchMailboxes picks the folders a server search asks. Where an account
+// has an All Mail folder (Gmail, Proton Bridge: \All) that one holds every
+// message of the account except Spam and Trash, Sent and the label folders
+// included, so searching the others only repeats the same query; those two are
+// kept because All Mail leaves them out. Each folder costs a round trip (about a
+// second each on Gmail), so a 40-label account took most of a minute. Accounts
+// without an All Mail folder keep every searchable folder.
+func ServerSearchMailboxes(boxes []db.Mailbox) []db.Mailbox {
+	boxes = SearchableMailboxes(boxes)
+	hasAll := map[int64]bool{}
+	for _, mb := range boxes {
+		if boxHasFlag(mb, `\all`) {
+			hasAll[mb.AccountID] = true
+		}
+	}
+	var out []db.Mailbox
+	for _, mb := range boxes {
+		if !hasAll[mb.AccountID] || boxHasFlag(mb, `\all`) || boxHasFlag(mb, `\junk`) || boxHasFlag(mb, `\trash`) {
+			out = append(out, mb)
+		}
+	}
+	return out
+}
+
+func boxHasFlag(mb db.Mailbox, flag string) bool {
+	for _, f := range mb.Flags {
+		if strings.EqualFold(f, flag) {
+			return true
+		}
+	}
+	return false
+}
+
 // ServerSearchFolder searches one folder on the server and caches the next limit
 // matches the cache does not hold yet, newest first. capped reports that there
 // are more, so searching again continues. The UID epoch is checked before
@@ -165,7 +198,7 @@ func ServerSearch(ctx context.Context, database *db.DB, sessions *imapClient.Ses
 			res.Errs = append(res.Errs, fmt.Sprintf("%s: %v", t.Account.Name, err))
 			continue
 		}
-		boxes = SearchableMailboxes(boxes)
+		boxes = ServerSearchMailboxes(boxes)
 		err = sessions.Do(ctx, t.Config, func(client *imapClient.Client) error {
 			for _, mb := range boxes {
 				ids, capped, err := ServerSearchFolder(ctx, database, client, mb, criteria, ServerSearchLimit)

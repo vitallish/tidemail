@@ -218,7 +218,8 @@ one shell argument, for example
 `messages search "from:ann" --server` first asks the mail servers, then answers from
 the cache. It runs the same code as `Ctrl+G` in the terminal interface: every
 searchable folder of every account (`--account ID`, the stable ID from
-`accounts list`, limits it to one) is searched, and up to 25 matches per folder that
+`accounts list`, limits it to one; an account with an All Mail folder is searched
+there, plus Spam and Trash) is searched, and up to 25 matches per folder that
 the cache does not hold yet are downloaded, newest first. Run it again for the next
 25. The cached search then runs, so `has:attachment` and tags still apply. The
 server report is the JSON `server` object (`folders`, `cached`, `more_folders`,
