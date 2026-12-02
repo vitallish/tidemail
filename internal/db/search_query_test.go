@@ -210,3 +210,49 @@ func TestSearchTagsStillCombineWithOperators(t *testing.T) {
 		t.Fatalf("-#github = %v, %v", got, err)
 	}
 }
+
+func TestSearchListShowsEachMessageOncePerAccount(t *testing.T) {
+	d := newTestDB(t)
+	work, _ := d.AddAccount("", "Work", "")
+	home, _ := d.AddAccount("", "Home", "")
+	box := func(account int64, name string) int64 {
+		id, err := d.UpsertMailbox(Mailbox{AccountID: account, Name: name, Delimiter: "/"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return id
+	}
+	inbox, allMail, homeInbox := box(work, "INBOX"), box(work, "All Mail"), box(home, "INBOX")
+	put := func(mailbox int64, uid uint32, messageID, subject string) {
+		t.Helper()
+		if err := d.UpsertMessage(Message{MailboxID: mailbox, UID: uid, MessageID: messageID, Subject: subject, BodyText: "budget"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	put(inbox, 1, "<a@x>", "Budget plan")
+	put(allMail, 7, "<A@x>", "Budget plan") // same mail, another folder, differently cased ID
+	put(allMail, 8, "<b@x>", "Budget only in all mail")
+	put(homeInbox, 1, "<a@x>", "Budget plan") // another account keeps its own copy
+	put(inbox, 2, "", "Budget one")
+	put(inbox, 3, "", "Budget two") // no Message-ID: never merged
+
+	found, err := d.SearchAllMessages("budget", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(found) != 5 {
+		var got []string
+		for _, m := range found {
+			got = append(got, m.Subject)
+		}
+		t.Fatalf("%d rows %v; want 5 (one per message per account)", len(found), got)
+	}
+	// The command-line search is not deduplicated unless asked (--dedupe).
+	cli, _, err := d.searchAllMessages("budget", false, false, -1, 0, searchCLI)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(cli) != 6 {
+		t.Errorf("CLI search returned %d rows, want all 6", len(cli))
+	}
+}
