@@ -30,6 +30,8 @@ type serverSearchDone struct {
 	matches                  []serverSearchMatch
 	searched, failed, capped int
 	firstFailure             string
+	slowest                  string        // "Folder 4.2s", the folder that took longest
+	slowestTook              time.Duration // and how long
 }
 
 func (m Model) serverSearchQuery() string {
@@ -109,7 +111,11 @@ func (m Model) startServerSearch() (tea.Model, tea.Cmd) {
 				}
 				break
 			}
+			began := time.Now()
 			matches, capped, err := searchServerFolder(ctx, database, sessions, folder, query)
+			if took := time.Since(began); took > result.slowestTook {
+				result.slowestTook, result.slowest = took, folder.mailbox.Name
+			}
 			if err != nil {
 				result.failed++
 				if result.firstFailure == "" {
@@ -165,6 +171,9 @@ func (m Model) finishServerSearch(result serverSearchDone) (tea.Model, tea.Cmd) 
 	}
 	if result.capped > 0 {
 		m.serverSearchNote += fmt.Sprintf(" · %d limited to %d (search again for more)", result.capped, serverSearchLimit)
+	}
+	if result.slowestTook >= 3*time.Second {
+		m.serverSearchNote += fmt.Sprintf(" · slowest %s %.0fs", result.slowest, result.slowestTook.Seconds())
 	}
 	m.searchPending = true
 	if result.searched == 0 {
