@@ -2301,6 +2301,9 @@ func (m Model) handleMainKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		cmd := m.openThemePicker()
 		return m, cmd
 
+	case keyMatches(msg, m.keys.Related) && m.focused != paneAccounts:
+		return m.showRelated()
+
 	case keyMatches(msg, m.keys.Search):
 		if m.focused == paneContent && m.contentMessageID != 0 {
 			m.overlay = overlayContentSearch
