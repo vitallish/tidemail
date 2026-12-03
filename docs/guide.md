@@ -232,15 +232,30 @@ servers for the current query** from the command palette after pressing Enter.
 `Ctrl+G` searches servers only while message search is open (in Compose it runs
 the grammar check).
 
-TideMail sends the query as text to each configured account's known mail folders,
-skipping Drafts. Server matching depends on the provider and treats local
-operators like `#tags` and `from:` as text, so plain words work best. It
-downloads up to 25 of the newest matches per folder without marking them read.
+TideMail turns the query into an IMAP search and sends it to each configured
+account's known mail folders, skipping Drafts. An account with an All Mail folder
+(Gmail, Proton Bridge) is searched there, plus Spam and Trash, instead of in every
+label: All Mail holds the rest, Sent included, and each folder costs a round trip.
+Words, `from:`, `to:`, `cc:`,
+`subject:`, `body:`, dates, `is:unread`/`is:starred`, `OR` and `-` go to the server;
+`#tags` and `has:attachment` cannot be asked of a server, so they are applied to the
+cached results afterwards (a search with nothing else to ask is refused). Server
+matching depends on the provider. It downloads up to 25 of the newest matches per
+folder that are not cached yet, without marking them read; press `Ctrl+G` again for
+the next 25.
+
+Unless the query has its own `after:`, `before:` or `on:`, only mail from the last
+365 days is asked for. The window is written into the search field as `after:365d`
+so you can change or delete it. Set it with **Settings → Editor → Server search
+window (days)** or `server_search_window_days` in `[display]`; `0` means no limit.
 
 The status bar shows **Searching servers…** and then **Server search**, noting how
-many folders were unavailable or limited to 25. The list then shows the server's
-matches. If they were all downloaded already, it can look much like the cached
-results. Each folder has 20 seconds to answer and the whole search has two
+many folders were unavailable or limited to 25. The list then shows the cached
+search for your query, which includes the matches of earlier server searches, so it
+grows as you press `Ctrl+G` again. A message that is in several folders (an
+All Mail copy next to its Inbox copy) is listed once per account, matched by
+Message-ID. A server match whose text the local index
+tokenises differently can be missing from it. Each folder has 20 seconds to answer and the whole search has two
 minutes. If no folder can be searched, the cached results come back with an error.
 Editing the query resumes cached search. Esc exits and cancels an in-progress
 search.
@@ -265,6 +280,25 @@ the newest matching entry (or the highlighted one) so you can edit it before
 pressing `Enter`. `Ctrl+D` forgets the highlighted entry. Typing closes the list
 and shows live results again. Run **Clear search history** from the command
 palette to forget everything. Escaping out of a search does not remember it.
+
+Operators narrow a search. Words are ANDed, so `invoice due` needs both:
+
+| Type | Finds |
+|---|---|
+| `subject:invoice`, `from:ann`, `to:bob`, `cc:carol`, `body:refund` | the word in that field only (`from:ann@example.com`, or quote a name: `from:"Ann Lee"`) |
+| `"quarterly review"` | the exact phrase, in that word order |
+| `after:2026-01-31`, `before:2026-02-15`, `on:2026-02-01` | received on or after / before / on that day (your local time) |
+| `after:7d`, `after:2w`, `after:3m`, `after:1y` | received within that long ago |
+| `has:attachment` | messages with an attachment |
+| `is:unread`, `is:read`, `is:starred` | by state |
+| `a OR b` | either (`from:ann OR from:bob invoice` means (ann or bob) and invoice) |
+| `-term` | not that term (`invoice -from:ann`, `-has:attachment`, `-#github`) |
+
+`OR` must be in capitals and joins the terms on either side of it; there are no
+parentheses. A value that cannot be read, such as `after:2026-0` while you are
+still typing it, is ignored until it is complete. The `tidemail messages search`
+command takes the same operators; its `--exact` and trailing-`*` forms apply to
+searches without these operators, and are ignored in one that uses them.
 
 Type `#` and a tag name to search by the tags shown on message rows:
 `#github`, `#billing`, or any other category, and `#reply`, `#urgent`, or
@@ -1372,6 +1406,7 @@ default_account = "8f43c9e644384bd5a25a27ff0d9c2701"
 [display]
 send_delay_seconds = 5
 send_max_attempts = 3
+server_search_window_days = 365  # server search only asks for the last N days unless the query has a date; 0 = no limit
 images = "auto"  # "auto" (inline + blocked remote), or "off" (text placeholders)
 file_picker_cmd = "yazi --chooser-file={chooser}"  # optional; see below
 

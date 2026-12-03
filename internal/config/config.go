@@ -288,6 +288,11 @@ type DisplayConfig struct {
 	SendMaxAttempts  int    `toml:"send_max_attempts"`   // total tries, including the first
 	SendDelaySeconds int    `toml:"send_delay_seconds"`  // undo grace period; 0 = send immediately
 	Images           string `toml:"images"`
+
+	// ServerSearchWindowDays limits a server search (and related-message lookup)
+	// to mail from the last N days unless the query has its own date; 0 = no limit.
+	ServerSearchWindowDays int `toml:"server_search_window_days"`
+
 	// TrustedImageSenders lists sender addresses (lowercased, exact match) or
 	// "@domain" entries whose remote images load automatically. Empty keeps
 	// the privacy default of blocking remote images for everyone.
@@ -772,6 +777,7 @@ func DefaultConfig() Config {
 			PaneCorners:             "square",
 			Shadow:                  true,
 			Images:                  "auto",
+			ServerSearchWindowDays:  DefaultServerSearchWindowDays,
 			ConfirmQuit:             true,
 			ShowHeaders:             true,
 			Notifications:           true,
@@ -821,6 +827,7 @@ func Load() (Config, error) {
 		cfg.Updates.CheckIntervalHours = DefaultConfig().Updates.CheckIntervalHours
 	}
 	cfg.Display.SendMaxAttempts = NormalizeSendMaxAttempts(cfg.Display.SendMaxAttempts)
+	cfg.Display.ServerSearchWindowDays = NormalizeServerSearchWindowDays(cfg.Display.ServerSearchWindowDays)
 	cfg.Display.Density = NormalizeDisplayDensity(cfg.Display.Density)
 	cfg.Display.PaneCorners = NormalizePaneCorners(cfg.Display.PaneCorners)
 	idsChanged := ensureAccountIDs(&cfg)
@@ -1047,6 +1054,19 @@ func TemplatesDir() (string, error) {
 		return "", err
 	}
 	return filepath.Join(filepath.Dir(cfgPath), "templates"), nil
+}
+
+// DefaultServerSearchWindowDays is how far back a server search looks unless
+// the query says otherwise. It keeps searches on large mailboxes quick and makes
+// has:attachment searchable (the server needs some criterion it can run).
+const DefaultServerSearchWindowDays = 365
+
+// NormalizeServerSearchWindowDays keeps a window of 0 (no limit) or more days.
+func NormalizeServerSearchWindowDays(n int) int {
+	if n < 0 {
+		return 0
+	}
+	return n
 }
 
 // NormalizeSendMaxAttempts bounds automatic delivery attempts. One disables retries.

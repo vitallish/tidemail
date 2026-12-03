@@ -19,7 +19,7 @@ import (
 	"github.com/allisonhere/tidemail/internal/mailapp"
 )
 
-// RunMailRead exposes mail without starting the UI. Only attachment export may contact IMAP.
+// RunMailRead exposes mail without starting the UI. Only attachment export and search --server may contact IMAP.
 func RunMailRead(command string, args []string, out, errOut io.Writer) int {
 	jsonMode := false
 	for _, arg := range args {
@@ -80,6 +80,10 @@ func RunMailRead(command string, args []string, out, errOut io.Writer) int {
 	attachmentN := new(int)
 	if command == "messages" && action == "open" {
 		fs.IntVar(attachmentN, "attachment", 0, "messages open: attachment number from 'messages attachments' (1-based)")
+	}
+	server := new(bool)
+	if command == "messages" && action == "search" {
+		fs.BoolVar(server, "server", false, "Also search the mail servers (--account limits it to one) and cache up to 25 new matches per folder; repeat for the next 25. Contacts IMAP.")
 	}
 	exact := fs.Bool("exact", false, "Search: match whole words and field values only, no implicit prefix on the last word (#tags still match by prefix)")
 	usageOut := errOut
@@ -169,6 +173,11 @@ func RunMailRead(command string, args []string, out, errOut io.Writer) int {
 	}
 	if *agent && !mailapp.Allowed(cfg, capability) {
 		return fail("permission_denied", "Agent capability "+capability+" is not enabled in agent_permissions.", 3)
+	}
+	// Searching the server contacts it and writes the cache, so it is a separate
+	// capability from reading the cache.
+	if *agent && *server && !mailapp.Allowed(cfg, "messages.search_server") {
+		return fail("permission_denied", "Agent capability messages.search_server is not enabled in agent_permissions.", 3)
 	}
 	if command == "accounts" {
 		items := make([]map[string]any, 0, len(cfg.Accounts))
@@ -303,6 +312,18 @@ func RunMailRead(command string, args []string, out, errOut io.Writer) int {
 		data["text"], data["text_source"] = bodytext.Resolve(m.BodyText, m.BodyHTML)
 		return readSuccess(out, jsonMode, data)
 	}
+	var serverResult *mailapp.ServerSearchResult
+	if *server {
+		res, failure := runServerSearch(database, cfg, positionals[0], scope.AccountID)
+		if failure != nil {
+			return fail(failure.code, failure.message, failure.status)
+		}
+		serverResult = &res
+		if !jsonMode {
+			text, _ := res.Summary()
+			_, _ = fmt.Fprintln(errOut, safeTerminal(text))
+		}
+	}
 	var messages []db.Message
 	var total int
 	if action == "search" {
@@ -330,7 +351,11 @@ func RunMailRead(command string, args []string, out, errOut io.Writer) int {
 		data["attachment_marker"] = m.AttachmentMarker
 		items = append(items, data)
 	}
-	return readSuccess(out, jsonMode, readBoundedPage(items, total, *limit, *offset))
+	page := readBoundedPage(items, total, *limit, *offset)
+	if serverResult != nil {
+		page["server"] = serverSearchSummary(*serverResult)
+	}
+	return readSuccess(out, jsonMode, page)
 }
 
 func readID(value string) (int64, error) {
