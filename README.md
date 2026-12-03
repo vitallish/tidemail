@@ -533,8 +533,8 @@ A plugin with the `contacts_read` permission can serve as an external address bo
 | `Ctrl+Z` | Cancel a send still in its delay, or undo a queued message action |
 | `O` | Open the Outbox |
 | `Ctrl+U` | Unsubscribe while reading; cycle sender while composing |
-| `Alt+F` / `Ctrl+R` | Attach a file while composing; remove the last attachment |
 | `Ctrl+D` | Save attachments from the open message (starts in your downloads folder; set it in Settings → General) |
+| `Alt+F` / `Ctrl+R` | Attach a file while composing (built-in browser, or your own via `file_picker_cmd`); remove the last attachment |
 | `Ctrl+E` | Show or hide full headers |
 | `Ctrl+O` | View the message source (`c` copies it) |
 | `Ctrl+B` | View the whole message in your browser (remote content blocked) |
@@ -625,6 +625,7 @@ compose_table_style = "none"  # inline borders for Markdown tables in sent mail:
 # compose_table_css = "border:1px solid #444;padding:6px 10px"  # cell style for "custom"
 show_attachment_marker = false  # true marks messages with an attachment in the list
 clipboard = "auto"  # copy path: "auto" (terminal escape first over SSH), "osc52", or "local" (see docs/guide.md, Copy and paste over SSH)
+file_picker_cmd = "yazi --chooser-file={chooser}"  # optional: your file manager for Alt+F attachments
 images = "auto"  # "auto" (inline + blocked remote), or "off" (text placeholders)
 
 [[account]]
