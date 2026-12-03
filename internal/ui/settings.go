@@ -902,7 +902,7 @@ func (s Settings) sectionFields(section settingsSection) []settingsField {
 		// Keep this order in lockstep with the ssGeneral case in viewSectionBody.
 		return []settingsField{sfBackToSections, sfBrowser, sfDownloadDir, sfConfirmQuit, sfNotifications, sfMouseSupport}
 	case ssEditor:
-		return []settingsField{sfBackToSections, sfComposeVim, sfComposeWordWrap, sfComposePreviewServer, sfComposeReplyMarker, sfComposeReplyQuoteImages, sfReplyFocusBody, sfComposeTableStyle, sfComposeSearchRegex, sfComposeSpell, sfSpellLang, sfSpellDictionary, sfSendDelay, sfSendMaxAttempts, sfServerSearchWindow}
+		return []settingsField{sfBackToSections, sfComposeVim, sfComposeWordWrap, sfReplyFocusBody, sfComposeTableStyle, sfComposePreviewServer, sfComposeReplyMarker, sfComposeReplyQuoteImages, sfComposeSearchRegex, sfComposeSpell, sfSpellLang, sfSpellDictionary, sfSendDelay, sfSendMaxAttempts, sfServerSearchWindow}
 	case ssCLI:
 		return []settingsField{sfBackToSections, sfCLIQuitAfterSend, sfCLISkipReview, sfCLISignature}
 	case ssUpdates:
