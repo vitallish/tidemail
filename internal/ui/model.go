@@ -92,6 +92,7 @@ const (
 	overlayCompose
 	overlayCommandPalette
 	overlaySaveAttach
+	overlayOpenAttach
 	overlayMoveMessage
 	overlayGotoFolder
 	overlayGrammarPreview
@@ -282,6 +283,7 @@ type Model struct {
 	saveAttachPickerKind saveAttachPickerKind
 	movePicker           movePicker
 	gotoFolder           gotoFolder
+	openAttach           openAttachPicker
 	filterManager        filterManager
 	outboxItems          []db.OutboxItem
 	outboxCursor         int
@@ -2091,6 +2093,11 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		return m, nil
 
+	case AttachmentOpenedMsg:
+		text, isErr := attachmentOpenedStatus(msg)
+		m.setStatus(text, isErr)
+		return m, m.clearStatusCmd()
+
 	case AttachmentsSavedMsg:
 		if msg.Err != nil {
 			m.setStatus(fmt.Sprintf("save attachments failed: %v", msg.Err), true)
@@ -2815,6 +2822,12 @@ func (m Model) handleMainKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 		return m, nil
 
+	case keyMatches(msg, m.keys.OpenAttach):
+		if m.focused == paneContent {
+			return m.startOpenAttachment()
+		}
+		return m, nil
+
 	case keyMatches(msg, m.keys.Summary):
 		if m.focused != paneAccounts && m.activeMessageRowCount() > 0 {
 			return m.openSummary()
@@ -3525,6 +3538,9 @@ func (m Model) handleOverlayKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 
 	case overlaySaveAttach:
 		return m.handleSaveAttachPicker(msg)
+
+	case overlayOpenAttach:
+		return m.handleOpenAttachPicker(msg)
 
 	case overlayMoveMessage:
 		return m.handleMovePicker(msg)

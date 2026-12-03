@@ -535,6 +535,7 @@ A plugin with the `contacts_read` permission can serve as an external address bo
 | `Ctrl+U` | Unsubscribe while reading; cycle sender while composing |
 | `Ctrl+D` | Save attachments from the open message (starts in your downloads folder; set it in Settings → General) |
 | `Alt+F` / `Ctrl+R` | Attach a file while composing (built-in browser, or your own via `file_picker_cmd`); remove the last attachment |
+| `w` | Open one attachment with your default program (a list when there are several) |
 | `Ctrl+E` | Show or hide full headers |
 | `Ctrl+O` | View the message source (`c` copies it) |
 | `Ctrl+B` | View the whole message in your browser (remote content blocked) |
@@ -626,6 +627,7 @@ compose_table_style = "none"  # inline borders for Markdown tables in sent mail:
 show_attachment_marker = false  # true marks messages with an attachment in the list
 clipboard = "auto"  # copy path: "auto" (terminal escape first over SSH), "osc52", or "local" (see docs/guide.md, Copy and paste over SSH)
 file_picker_cmd = "yazi --chooser-file={chooser}"  # optional: your file manager for Alt+F attachments
+# attachment_open_cmd = "zathura {file}"  # optional: program for the w key; default is the system opener
 images = "auto"  # "auto" (inline + blocked remote), or "off" (text placeholders)
 
 [[account]]
