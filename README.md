@@ -623,6 +623,7 @@ compose_word_wrap = true  # wrap compose text between words (default); false wra
 reply_focus_body = false  # true: Reply and Reply All start in the message body instead of the header
 compose_table_style = "none"  # inline borders for Markdown tables in sent mail: "none", "basic" or "custom"
 # compose_table_css = "border:1px solid #444;padding:6px 10px"  # cell style for "custom"
+show_attachment_marker = false  # true marks messages with an attachment in the list
 images = "auto"  # "auto" (inline + blocked remote), or "off" (text placeholders)
 
 [[account]]
