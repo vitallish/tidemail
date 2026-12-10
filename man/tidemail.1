@@ -327,6 +327,14 @@ Search the cache as JSON:
 tidemail messages search invoice \-\-limit 25 \-\-json
 .fi
 .RE
+.PP
+Search the mail servers too (needs the messages.search_server capability for agents):
+.PP
+.RS
+.nf
+tidemail messages search "from:ann after:30d" \-\-server \-\-json
+.fi
+.RE
 .SH SEE ALSO
 .IR docs/cli.md ,
 .UR https://github.com/allisonhere/tidemail

@@ -129,6 +129,53 @@ All notable changes to TideMail are documented in this file.
 - `Ctrl+J` / `Ctrl+K` scroll the open message one row down or up while the message
   list keeps focus, so a long message can be read without moving to the reader.
   `J`/`K` still page the list.
+
+### Changed
+
+- The Support page's Pac-Man now catches the coffee on the first pass instead of the
+  second, and the animation plays once: after the broom sweeps him away the counter
+  stays empty, with the lane in the panel's own background, until you reopen the
+  page. The plain (VT52) Support page is unchanged.
+- A tag color you choose is adjusted when it is drawn so it works on any theme: it
+  keeps its hue and saturation, moves lighter or darker until it stands out from the
+  row it sits on, and gets readable text. A color that already works is unchanged.
+  Per-tag IMAP colors are fitted the same way. On the monochrome themes the color is
+  drawn as the gray of the same lightness.
+- On monochrome themes the Settings About and Support illustrations are drawn in
+  gray and per-account accent colors are not drawn (they are kept and return on any
+  other theme).
+- The sync that runs when TideMail starts now shows the `syncing...` status and the
+  sidebar spinner while it fetches, so you can tell mail is still arriving. Timers,
+  push updates, refreshes after waking from sleep and background folder refreshes
+  stay quiet, as before.
+
+### Fixed
+
+- Bulleted and numbered lists lost their markers in the styled reader (`First item`
+  instead of `• First item`, `1One` instead of `1. One`): the glamour theme blanked
+  the item and enumeration prefixes. Present since v1.1.1.
+- A bounce (delivery failure) no longer lists its delivery-status report and the
+  copy of your original message's headers as `attachment.bin` files. Those
+  machine-readable parts are hidden, and the explanation in the message text is
+  unchanged. An attached message is named `attachment.eml`.
+
+## v1.11.0
+
+### Added
+- Server search (`Ctrl+G`) takes the search operators: words, `from:`, `to:`, `cc:`,
+  `subject:`, `body:`, dates, `is:unread`/`is:starred`, `OR` and `-` go to the IMAP
+  server as one search. Pressing `Ctrl+G` again caches the next 25 matches per
+  folder instead of the same newest 25, and the list is the cached search for the
+  query, so it grows. Unless the query has a date it asks only for the last
+  `server_search_window_days` days (default 365, **Settings → Editor**, `0` = no
+  limit); the window is written into the search field as `after:365d`.
+  An account with an All Mail folder (Gmail, Proton Bridge) is searched there plus
+  Spam and Trash, not label by label, and the search list shows a message that sits
+  in several folders once per account.
+- `tidemail messages search QUERY --server [--account ID]` runs the same server
+  search from the command line, then answers from the cache. Agents need the
+  `messages.search_server` capability.
+
 - Custom themes. Save a TOML palette as `~/.config/tidemail/themes/<name>.toml`
   and pick it from the theme picker (`T`) or Settings; it is stored as
   `theme = "user/<name>"`. Files are validated strictly, colors are

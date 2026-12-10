@@ -212,7 +212,9 @@ search and CLI listing improvements — see `CHANGELOG.md` Unreleased.
   known selectable folders except Drafts and caches up to 25 matches per folder.
   Each folder has 20 seconds and the whole search two minutes. The status bar shows
   **Searching servers…**, then **Server search** with the number of folders
-  unavailable or limited. Search results
+  unavailable or limited. The query's operators go to the server, pressing `Ctrl+G` again
+  caches the next 25 per folder, a 365-day window applies unless the query has a date
+  (`server_search_window_days`), and `messages search --server` runs the same search. Search results
   leave the backfill cursor intact. Remembers the last 30 kept searches
   (empty box lists them, `↑`/`↓` filters by what's typed, `Tab` completes,
   `Ctrl+D` forgets one). Unread-only filtering, command palette, desktop
