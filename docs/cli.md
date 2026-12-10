@@ -192,6 +192,21 @@ tidemail messages list --mailbox "Course" --account work --limit 1000 --json
 tidemail messages search "" --mailbox "Course" --json
 tidemail mailboxes list --account work --json
 ```
+Two more ways to work with the attachments of a cached message:
+
+```bash
+tidemail messages attachments cache:123 --json   # no --out: numbered list of openable parts
+tidemail messages open cache:123 --attachment 2  # open number 2 with the default program
+```
+
+`messages attachments` without `--out` lists the parts a person would open (embedded
+body images are left out) with their number, file name, content type, and size; with
+`--out` it exports (see Export attachments). `open` writes a private
+copy under the per-user temporary directory, as the TUI's `w` key does, and starts
+`attachment_open_cmd` or the platform opener without waiting for it; it prints the
+copy's path. Both read the local cache only and fail with `not_found` for an unknown
+ID. `open` exits 2 for a missing or out-of-range `--attachment`, and 1 with
+`open_failed` when the program cannot be started.
 
 List and search results contain metadata, including subject, sender, recipients,
 account, mailbox, read state, and attachment presence (`has_attachment` is true for
@@ -244,7 +259,7 @@ tidemail messages attachments cache:123 --out ./attachments --agent --json
 ```
 
 Exports all attachments from the chosen cached message, including inline parts.
-`--out DIR` is required; missing directories are created with private permissions.
+`--out DIR` selects this export mode (without it the command lists, see above); missing directories are created with private permissions.
 Cached contents are used when present; unavailable contents are fetched
 from IMAP without marking the message read. This is not an inbox sync and does not
 cache newly fetched bytes. IMAP fallback requires the original account and known,
@@ -393,6 +408,9 @@ agent_permissions = [
 ```
 
 `attachments.read` grants attachment export through `messages attachments`.
+Listing with `messages attachments` (no `--out`) needs only `messages.metadata`. `messages open` starts a
+program on this computer and writes a file, so it needs its own `attachments.open`
+capability, which is off unless you add it to `agent_permissions`.
 `messages.read` grants full cached body retrieval. `mail.send` grants the ability
 to send in agent mode, but the command still needs invocation approval through
 `--yes` or approved interactive preview. Agent queue processing and retry require

@@ -60,6 +60,8 @@ search and CLI listing improvements — see `CHANGELOG.md` Unreleased.
 - **Headless mail CLI**: configured-account sends and drafts, Markdown and
   attachments, cached inbox list/search/read (scoped by account and folder, with
   `mailboxes list` for folder discovery), account and outbox metadata,
+  attachments, cached inbox list/search/read, opening a cached message's
+  attachment, account and outbox metadata,
   explicit queue processing, and portable agent skills for Codex, Claude, Pi,
   and Hermes. Agent capabilities and invocation approval separate reading,
   drafting, and sending; `TIDEMAIL_AGENT=1` forces those checks for a whole
