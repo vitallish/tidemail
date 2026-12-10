@@ -358,6 +358,14 @@ All notable changes to TideMail are documented in this file.
   in `[display]` (`auto`, `osc52`, `local`) overrides detection, for example in a tmux
   started outside SSH. Ctrl+V over SSH points at the terminal's own paste. (#29)
 - **View in Browser** (`Ctrl+B`) shows a message's own inline (`cid:`) images: they are embedded as `data:` pictures in the export, so logos, charts and screenshots no longer show as broken images. Remote images are still blocked until you press `Ctrl+B` again. An inline image that can't be shown is counted in the status line. (#24, #11)
+- **Inline images in a reply's quote.** With the quote marker, the original's inline
+  (`cid:`) pictures can be carried into the quote instead of shown as alt text: `F10`
+  in the message (`i` in the `F3` view, or the command palette) switches it for this
+  message, **Settings → Editor → Quote inline images in replies**
+  (`compose_reply_quote_images`, off) sets the default, and `--quote-images` /
+  `--no-quote-images` do the same on the command line. PNG, JPEG and GIF parts cached
+  with the original, up to 5 MB; anything else keeps its alt text and never blocks a
+  send. (#19)
 - **Settings → General → Downloads folder** sets where saving attachments (`Ctrl+D`),
   the log and plugin reports starts. Left blank it follows `XDG_DOWNLOAD_DIR` (the
   variable, or `user-dirs.dirs`) and then `~/Downloads`. It is saved as `download_dir`
