@@ -631,6 +631,10 @@ All notable changes to TideMail are documented in this file.
   `is:starred`, `OR`, `-` to exclude, and quoted phrases that keep word order.
   Plain words behave as before. The `tidemail messages search` command takes
   the same operators.
+- `L` on a message shows its whole conversation from every folder of the account,
+  found by reply headers (`related:<id>`, also `tidemail messages search
+  "related:cache:123" [--server]`); `Ctrl+G` also fetches conversation messages the
+  cache lacks. The conversation opens out instead of showing one collapsed row.
 
 ### Changed
 
