@@ -676,6 +676,7 @@ show_attachment_marker = false  # true marks messages with an attachment in the 
 clipboard = "auto"  # copy path: "auto" (terminal escape first over SSH), "osc52", or "local" (see docs/guide.md, Copy and paste over SSH)
 file_picker_cmd = "yazi --chooser-file={chooser}"  # optional: your file manager for Alt+F attachments
 compose_reply_marker = false    # true: replies start with a ⁑ quote marker, resolved at send time with the original's formatting (F3 views it)
+compose_reply_quote_images = false  # true: a reply's quote carries the original's inline images (F10 switches it per message)
 compose_preview_server = false  # F4 preview: true serves a live page from a local port (127.0.0.1) instead of a static file
 images = "auto"  # "auto" (inline + blocked remote), or "off" (text placeholders)
 conversation_newest_parent = false  # true: a grouped conversation's parent is its newest message (children newest to oldest) instead of its oldest
