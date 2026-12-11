@@ -4,6 +4,15 @@ Please report bugs ;)
 
 All notable changes to TideMail are documented in this file.
 
+## Unreleased
+
+### Added
+
+- `tidemail messages open cache:ID --list` numbers a cached message's attachments and
+  `--attachment N` opens one with the default application, with the same safety rules as
+  `Alt+O`: risky types need `--yes`, encrypted mail is refused. Agents need the new,
+  default-denied `attachments.open` capability.
+
 ## v1.17.0
 
 ### Security
