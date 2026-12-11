@@ -137,3 +137,25 @@ func TestMessageOpenRefusesEncryptedMail(t *testing.T) {
 		t.Fatalf("encrypted: %d %s opened=%v", code, out, *opened)
 	}
 }
+
+func TestMessageOpenHonoursAttachmentOpenCmd(t *testing.T) {
+	id, _ := openFixture(t)
+	dir := os.Getenv("XDG_CONFIG_HOME") + "/tidemail"
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(dir+"/config.toml", []byte("[display]\nattachment_open_cmd = \"viewer {file}\"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { attachopen.Command = "" })
+	// The stubbed Launcher stands in for launch(), which reads Command; the
+	// setting must have reached attachopen by the time the file is opened.
+	var seen string
+	attachopen.Launcher = func(string) error { seen = attachopen.Command; return nil }
+	if code, out, diag := runOpen(t, fmt.Sprintf("cache:%d", id), "--attachment", "1", "--json"); code != 0 {
+		t.Fatalf("%d %s %s", code, out, diag)
+	}
+	if seen != "viewer {file}" {
+		t.Fatalf("attachopen.Command = %q, want the configured command", seen)
+	}
+}
