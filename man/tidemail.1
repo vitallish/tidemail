@@ -36,7 +36,7 @@ Validate a message and save it as a draft, or queue it with
 .B draft create
 Save a draft; it never authorizes delivery.
 .TP
-.B messages list | search | read | thread | attachments
+.B messages list | search | read | thread | attachments | open
 Read the cached mail.
 .B list
 and
@@ -384,3 +384,15 @@ bytes are shortened, keeping an extension of up to 10 bytes.
 JSON data contains id and items with name, absolute path, size, type and inline.
 No attachments yields an empty items array. Fetch failure writes no files; an
 output error may leave earlier files saved. Repeating export creates more files.
+.SH OPENING AN ATTACHMENT
+.B messages open cache:ID (\-\-list | \-\-attachment N [\-\-yes]) [\-\-agent] [\-\-json]
+.PP
+Open one attachment of a cached message with the default application, as Alt+O does
+in the TUI, and print the staged copy's path. Reads the cache only. \-\-list numbers
+the attachments (inline parts included). Ordinary documents, images and media open
+at once; programs, scripts, macro files, web pages, archives, unfamiliar types and
+disguised files are refused (confirmation_required) unless \-\-yes is given.
+Attachments of encrypted mail are never opened (encrypted). The copy stays in a
+private folder under the cache directory and is removed after 24 hours by a later
+run. Agent mode requires attachments.open, denied by default, or messages.metadata
+for \-\-list.

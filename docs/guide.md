@@ -971,7 +971,8 @@ Opening a file that arrived by mail is how many attacks start, so TideMail is st
   says why.
 
 Over SSH or with no graphical session the opener has nowhere to show the file, and
-TideMail says so; save the attachment with `Ctrl+D` instead.
+TideMail says so; save the attachment with `Ctrl+D` instead. The command line has the same
+feature: `tidemail messages open cache:ID --attachment N` ([CLI reference](cli.md)).
 
 To open attachments with another program, set `attachment_open_cmd` in `[display]` of
 `config.toml`. It is a shell command line run with `sh -c`; `{file}` is replaced by the
