@@ -61,6 +61,25 @@ func TestApplyKeyOverrides(t *testing.T) {
 	})
 }
 
+func TestOpenAttachCanBeRebound(t *testing.T) {
+	got, problems := applyKeyOverrides(DefaultKeys, map[string][]string{"OpenAttach": {"w"}})
+	if len(problems) != 0 {
+		t.Fatalf("problems = %v", problems)
+	}
+	if !keyMatches(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("w")}, got.OpenAttach) {
+		t.Fatal("w must open an attachment after the override")
+	}
+	if keyMatches(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("o"), Alt: true}, got.OpenAttach) {
+		t.Fatal("the default alt+o must be replaced, not kept")
+	}
+	if h := got.OpenAttach.Help(); h.Key != "w" || h.Desc != "open an attachment" {
+		t.Fatalf("help = %+v", h)
+	}
+	if strings.Join(DefaultKeys.OpenAttach.Keys(), ",") != "alt+o" {
+		t.Fatal("overriding must not change DefaultKeys")
+	}
+}
+
 func TestHintKeyLabel(t *testing.T) {
 	for in, want := range map[string]string{"ctrl+o": "^o", "alt+f": "alt+f", "f7": "f7", "ctrl+enter": "ctrl+enter"} {
 		if got := hintKeyLabel(in); got != want {

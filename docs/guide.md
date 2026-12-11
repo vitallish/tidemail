@@ -1511,10 +1511,12 @@ one shown in hints and help. Currently supported:
 | Name | Default | Action |
 |---|---|---|
 | `AttachFile` | `alt+f` | Attach a file in compose |
+| `OpenAttach` | `alt+o` | Open one attachment of the open message |
 
 ```toml
 [keys]
 AttachFile = ["ctrl+o"]   # for terminals or setups where Alt chords don't work
+OpenAttach = ["w"]
 ```
 
 An unknown name, or an entry with no key, is reported in the status line and

@@ -15,6 +15,7 @@ import (
 func keyOverrideTargets(k *KeyMap) map[string]*key.Binding {
 	return map[string]*key.Binding{
 		"AttachFile": &k.AttachFile,
+		"OpenAttach": &k.OpenAttach,
 	}
 }
 

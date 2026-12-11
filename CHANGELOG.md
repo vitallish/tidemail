@@ -13,6 +13,8 @@ All notable changes to TideMail are documented in this file.
 
 ### Added
 
+- `OpenAttach` (default `Alt+O`) can be rebound in the `[keys]` table of `config.toml`,
+  e.g. `OpenAttach = ["w"]`; the help screen follows the new key.
 - The buttons on the Settings Support and About pages are clickable with mouse
   support on: one click presses them.
 - **Settings → Support** has a **Star on GitHub** button beside the sponsor
