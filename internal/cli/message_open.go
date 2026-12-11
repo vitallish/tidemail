@@ -71,6 +71,7 @@ func runMessageOpen(args []string, out, errOut io.Writer, jsonMode bool) int {
 		return fail("database_error", "Cannot open the mail cache.", 1)
 	}
 	defer database.Close()
+	attachopen.Command = cfg.Display.AttachmentOpenCmd
 	return openMessageAttachment(database, id, *list, *number, *yes, jsonMode, out, errOut)
 }
 
