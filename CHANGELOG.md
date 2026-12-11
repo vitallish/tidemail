@@ -21,6 +21,8 @@ All notable changes to TideMail are documented in this file.
   `--attachment N` opens one with the default application, with the same safety rules as
   `Alt+O`: risky types need `--yes`, encrypted mail is refused. Agents need the new,
   default-denied `attachments.open` capability.
+- `OpenAttach` (default `Alt+O`) can be rebound in the `[keys]` table of `config.toml`,
+  e.g. `OpenAttach = ["w"]`; the help screen follows the new key.
 - The buttons on the Settings Support and About pages are clickable with mouse
   support on: one click presses them.
 - **Settings → Support** has a **Star on GitHub** button beside the sponsor
@@ -595,6 +597,10 @@ All notable changes to TideMail are documented in this file.
   (`compose_preview_server = true`, or **Settings → Editor → Live preview
   server**) it is served from a loopback-only local server and updates as you
   type, with no reload. See "Previewing a draft in the browser" in the guide.
+- A `[keys]` table in `config.toml` rebinds individual keys by name. Only
+  `AttachFile` (default `Alt+F`) is supported so far, e.g.
+  `AttachFile = ["ctrl+o"]`; the compose footer now shows the attach key and the
+  command palette follows it.
 - Passwords, AI API keys, and OAuth refresh tokens are now actually saved to
   the macOS Keychain, via `security`, the same way Linux already uses
   `secret-tool`. Previously macOS had no working backend and every secret
