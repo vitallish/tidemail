@@ -433,6 +433,12 @@ All notable changes to TideMail are documented in this file.
   in `[display]` (`auto`, `osc52`, `local`) overrides detection, for example in a tmux
   started outside SSH. Ctrl+V over SSH points at the terminal's own paste. (#29)
 - **View in Browser** (`Ctrl+B`) shows a message's own inline (`cid:`) images: they are embedded as `data:` pictures in the export, so logos, charts and screenshots no longer show as broken images. Remote images are still blocked until you press `Ctrl+B` again. An inline image that can't be shown is counted in the status line. (#24, #11)
+- **Forward uses the quote marker.** With **Settings → Editor → Reply quote marker** on, a
+  forward starts with the same `⁑` line as a reply: the forwarded message keeps its
+  tables, lists and links, with a "Forwarded message" header block, and `F3`, `e` and
+  `F10` work on it. The draft remembers what it forwards (`drafts.forward_of`), not
+  as In-Reply-To. Attachments are carried as before. `tidemail send|draft create
+  --forward cache:ID [--quote marker|text|none]` does the same on the command line. (#20)
 - **Inline images in a reply's quote.** With the quote marker, the original's inline
   (`cid:`) pictures can be carried into the quote instead of shown as alt text: `F10`
   in the message (`i` in the `F3` view, or the command palette) switches it for this
