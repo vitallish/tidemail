@@ -32,6 +32,10 @@ All notable changes to TideMail are documented in this file.
 - Compose underlines text that will be sent as a link in HTML mail. Suggested by
   [@assistcontrol](https://github.com/assistcontrol).
 - `o` on a line with more than one link lists them so you can choose.
+- `tidemail messages open cache:ID --list` numbers a cached message's attachments and
+  `--attachment N` opens one with the default application, with the same safety rules as
+  `Alt+O`: risky types need `--yes`, encrypted mail is refused. Agents need the new,
+  default-denied `attachments.open` capability.
 
 ### Fixed
 
