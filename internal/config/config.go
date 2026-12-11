@@ -290,6 +290,8 @@ type DisplayConfig struct {
 	ComposeTableStyle  string `toml:"compose_table_style"`  // inline styling for sent Markdown tables: none (default), basic, custom
 	ComposeTableCSS    string `toml:"compose_table_css"`    // cell CSS declarations used when compose_table_style = "custom"
 	AttachmentOpenCmd  string `toml:"attachment_open_cmd"`  // shell command that opens a staged attachment; {file} is its path (empty: system default)
+	// ComposePreviewServer makes F4 serve a live preview from a local server instead of a static file (off by default).
+	ComposePreviewServer bool `toml:"compose_preview_server"`
 	// Interactive CLI only; scripted commands ignore these.
 	CLIQuitAfterSend bool   `toml:"cli_quit_after_send"` // leave `tidemail cli` after a successful send or draft
 	CLISkipReview    bool   `toml:"cli_skip_review"`     // skip the wizard's review step when undo or a draft makes it safe
