@@ -183,3 +183,37 @@ func TestLaunchRefusesRelativePathsAndHeadlessLinux(t *testing.T) {
 		t.Fatalf("err = %v, want advice to save instead", err)
 	}
 }
+
+func TestLaunchUsesConfiguredCommandWithQuotedPath(t *testing.T) {
+	oldCmd, oldStart := Command, startCommand
+	t.Cleanup(func() { Command, startCommand = oldCmd, oldStart })
+	var got []string
+	startCommand = func(name string, args ...string) error {
+		got = append([]string{name}, args...)
+		return nil
+	}
+	// No graphical session: a configured command is still run (it may be a
+	// terminal viewer), where the default opener would refuse.
+	t.Setenv("DISPLAY", "")
+	t.Setenv("WAYLAND_DISPLAY", "")
+
+	Command = "zathura {file}"
+	if err := launch("/tmp/it's here.pdf"); err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 3 || got[0] != "sh" || got[1] != "-c" || got[2] != `zathura '/tmp/it'\''s here.pdf'` {
+		t.Fatalf("started %q, want sh -c with the path single-quoted", got)
+	}
+
+	Command = "less"
+	if err := launch("/tmp/a.txt"); err != nil {
+		t.Fatal(err)
+	}
+	if got[2] != "less '/tmp/a.txt'" {
+		t.Fatalf("command = %q, want the path appended when {file} is absent", got[2])
+	}
+
+	if err := launch("relative.pdf"); err == nil {
+		t.Fatal("a relative path must still be refused with a custom command")
+	}
+}
