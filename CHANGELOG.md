@@ -103,6 +103,8 @@ All notable changes to TideMail are documented in this file.
   OpenAI-compatible API. With the default **Server URL**, TideMail looks on
   ports 11434, 8080 and 1234 and fills in the one that answers.
   ([#225](https://github.com/allisonhere/tidemail/issues/225))
+- `OpenAttach` (default `Alt+O`) can be rebound in the `[keys]` table of `config.toml`,
+  e.g. `OpenAttach = ["w"]`; the help screen follows the new key.
 - The buttons on the Settings Support and About pages are clickable with mouse
   support on: one click presses them.
 - **Settings → Support** has a **Star on GitHub** button beside the sponsor
