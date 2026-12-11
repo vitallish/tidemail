@@ -973,6 +973,20 @@ Opening a file that arrived by mail is how many attacks start, so TideMail is st
 Over SSH or with no graphical session the opener has nowhere to show the file, and
 TideMail says so; save the attachment with `Ctrl+D` instead.
 
+To open attachments with another program, set `attachment_open_cmd` in `[display]` of
+`config.toml`. It is a shell command line run with `sh -c`; `{file}` is replaced by the
+quoted path of the staged copy (added at the end when absent), and TideMail does not wait
+for the program. It replaces the default application, and with it the check for a
+graphical session, so a terminal viewer works over SSH. Nothing else changes: the same
+types ask first, encrypted mail is still refused, and the copy is still deleted when
+TideMail closes. There is no Settings screen for it, and it needs `sh`, so it is not
+available on Windows.
+
+```toml
+[display]
+attachment_open_cmd = "zathura {file}"
+```
+
 Press `c` to compose a message, or `r` to reply and `Ctrl+R` to reply all (from the
 message list or content pane). Reply all puts the sender (or Reply-To) in To and the
 other recipients in Cc, leaving out your own addresses. Recipient names, including
