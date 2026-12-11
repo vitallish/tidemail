@@ -32,6 +32,10 @@ All notable changes to TideMail are documented in this file.
 - Compose underlines text that will be sent as a link in HTML mail. Suggested by
   [@assistcontrol](https://github.com/assistcontrol).
 - `o` on a line with more than one link lists them so you can choose.
+- `attachment_open_cmd` in `[display]` opens attachments (`Alt+O`) with a program of your
+  choice instead of the system's default: a shell command line in which `{file}` stands
+  for the staged copy's path. The warnings for risky types and the refusal for encrypted
+  mail are unchanged.
 
 ### Fixed
 
