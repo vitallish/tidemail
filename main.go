@@ -177,6 +177,7 @@ func run() (code int, restartExec string) {
 		ui.PruneEmailExports()
 		// Opened attachments live in a private temporary folder: clear what an
 		// earlier run that crashed left behind, and what this one staged on exit.
+		attachopen.Command = cfg.Display.AttachmentOpenCmd
 		attachopen.Sweep(24 * time.Hour)
 		defer attachopen.Cleanup() //nolint:errcheck
 		m := ui.NewModel(database, cfg, resolvedVersion(), opts.previewManualUpdate || opts.previewUpdateProgress)
