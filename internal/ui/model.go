@@ -555,6 +555,7 @@ func NewModel(database *db.DB, cfg config.Config, currentVersion string, preview
 	// (read in newEditorArea), the same way the clipboard is injected.
 	setEditorVimMode(cfg.Display.ComposeVim)
 	setEditorSearchRegex(cfg.Display.ComposeSearchRegex)
+	setComposeFilePickerCmd(cfg.Display.FilePickerCmd)
 	setEditorWordWrap(cfg.Display.ComposeWordWrap)
 	smtp.SetTableStyle(cfg.Display.ComposeTableStyle, cfg.Display.ComposeTableCSS)
 	clipboard.SetMode(cfg.Display.Clipboard)
@@ -4021,6 +4022,7 @@ func (m Model) updateSettings(msg tea.Msg) (tea.Model, tea.Cmd) {
 			// Apply the vim toggle to future compose editors (read in newEditorArea).
 			setEditorVimMode(m.cfg.Display.ComposeVim)
 			setEditorSearchRegex(m.cfg.Display.ComposeSearchRegex)
+			setComposeFilePickerCmd(m.cfg.Display.FilePickerCmd)
 			setEditorWordWrap(m.cfg.Display.ComposeWordWrap)
 			smtp.SetTableStyle(m.cfg.Display.ComposeTableStyle, m.cfg.Display.ComposeTableCSS)
 			setEditorSpell(m.cfg.Display.ComposeSpell, m.cfg.Display.ComposeSpellLang, loadSpellWords(m.db))
