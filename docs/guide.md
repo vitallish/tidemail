@@ -964,7 +964,8 @@ Opening a file that arrived by mail is how many attacks start, so TideMail is st
   says why.
 
 Over SSH or with no graphical session the opener has nowhere to show the file, and
-TideMail says so; save the attachment with `Ctrl+D` instead.
+TideMail says so; save the attachment with `Ctrl+D` instead. The command line has the same
+feature: `tidemail messages open cache:ID --attachment N` ([CLI reference](cli.md)).
 
 Press `c` to compose a message, or `r` to reply and `Ctrl+R` to reply all (from the
 message list or content pane). Reply all puts the sender (or Reply-To) in To and the
