@@ -671,6 +671,7 @@ sync_drafts = true  # upload drafts to the account's Drafts folder (default); fa
 compose_table_style = "none"  # inline borders for Markdown tables in sent mail: "none", "basic" or "custom"
 # compose_table_css = "border:1px solid #444;padding:6px 10px"  # cell style for "custom"
 show_attachment_marker = false  # true marks messages with an attachment in the list
+clipboard = "auto"  # copy path: "auto" (terminal escape first over SSH), "osc52", or "local" (see docs/guide.md, Copy and paste over SSH)
 images = "auto"  # "auto" (inline + blocked remote), or "off" (text placeholders)
 conversation_newest_parent = false  # true: a grouped conversation's parent is its newest message (children newest to oldest) instead of its oldest
 
