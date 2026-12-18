@@ -1,8 +1,10 @@
 package db
 
 import (
+	"fmt"
 	"reflect"
 	"sort"
+	"strings"
 	"testing"
 	"time"
 )
@@ -254,5 +256,45 @@ func TestSearchListShowsEachMessageOncePerAccount(t *testing.T) {
 	}
 	if len(cli) != 6 {
 		t.Errorf("CLI search returned %d rows, want all 6", len(cli))
+	}
+}
+
+// The dedupe must not make SQLite drive the search from the id list and re-run
+// the full-text MATCH per row ("INDEX 0:=M"): on a 15,000-message cache a
+// short prefix took minutes that way.
+func TestSearchListDedupeRunsMatchOnce(t *testing.T) {
+	d := newTestDB(t)
+	acct, _ := d.AddAccount("", "Work", "")
+	inbox, err := d.UpsertMailbox(Mailbox{AccountID: acct, Name: "INBOX"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := 1; i <= 20; i++ {
+		if err := d.UpsertMessage(Message{MailboxID: inbox, UID: uint32(i), MessageID: fmt.Sprintf("<m%d@x>", i), Subject: "in the inbox", BodyText: "body"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	clause := onePerMessage(`messages_fts JOIN messages ON messages.id = messages_fts.rowid
+		JOIN mailboxes ON mailboxes.id = messages.mailbox_id
+		JOIN accounts ON accounts.id = mailboxes.account_id WHERE messages_fts MATCH ?`)
+	rows, err := d.Query("EXPLAIN QUERY PLAN SELECT COUNT(*) FROM "+clause, `"in"*`, `"in"*`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+	var plan []string
+	for rows.Next() {
+		var id, parent, unused int
+		var detail string
+		if err := rows.Scan(&id, &parent, &unused, &detail); err != nil {
+			t.Fatal(err)
+		}
+		plan = append(plan, detail)
+	}
+	if err := rows.Err(); err != nil {
+		t.Fatal(err)
+	}
+	if joined := strings.Join(plan, "\n"); strings.Contains(joined, "INDEX 0:=") {
+		t.Fatalf("search re-runs the MATCH per row:\n%s", joined)
 	}
 }
