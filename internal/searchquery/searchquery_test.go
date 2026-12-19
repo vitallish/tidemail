@@ -160,3 +160,33 @@ func TestEmptyAndTerms(t *testing.T) {
 		t.Errorf("clauses and terms disagree")
 	}
 }
+
+func TestHasExtensionsLeavesPlainSearchesToTheOriginalCode(t *testing.T) {
+	now := time.Date(2026, 11, 12, 12, 0, 0, 0, time.UTC)
+	cases := []struct {
+		query          string
+		interactive    bool // HasExtensions(true)
+		commandLineWay bool // HasExtensions(false)
+	}{
+		{"invoice", false, false},
+		{"from:ann subject:lunch #github", false, false},
+		{"to:work@example.com", false, false},
+		{`"quarterly review"`, true, false}, // the command-line grammar has phrases of its own
+		{"invoice OR receipt", true, true},
+		{"invoice -draft", true, true},
+		{"after:7d", true, true},
+		{"is:unread", true, true},
+		{"has:attachment", true, true},
+		{"body:refund", true, true},
+		{"invoice after:2026-0", true, true}, // an operator still being typed is ours to drop
+	}
+	for _, tc := range cases {
+		q := Parse(tc.query, now)
+		if got := q.HasExtensions(true); got != tc.interactive {
+			t.Errorf("%q: HasExtensions(true) = %v, want %v", tc.query, got, tc.interactive)
+		}
+		if got := q.HasExtensions(false); got != tc.commandLineWay {
+			t.Errorf("%q: HasExtensions(false) = %v, want %v", tc.query, got, tc.commandLineWay)
+		}
+	}
+}
