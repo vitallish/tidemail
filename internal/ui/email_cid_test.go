@@ -25,7 +25,7 @@ func relatedMessage(html string, parts map[string]string, order ...string) []byt
 
 func exportOf(t *testing.T, raw []byte, allowImages bool) (html string, blocked, missing int) {
 	t.Helper()
-	t.Setenv("TMPDIR", t.TempDir())
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 	original := openEmailBrowser
 	t.Cleanup(func() { openEmailBrowser = original })
 	openEmailBrowser = func(_, path string) error {
