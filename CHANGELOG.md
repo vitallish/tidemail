@@ -649,7 +649,7 @@ All notable changes to TideMail are documented in this file.
   A status-bar `ssh` badge shows the session, the copy message says when the terminal
   was only sent the text, and text over 100 KB is refused rather than cut. `clipboard`
   in `[display]` (`auto`, `osc52`, `local`) overrides detection, for example in a tmux
-  started outside SSH. Ctrl+V over SSH points at the terminal's own paste. (#29)
+  started outside SSH. Ctrl+V over SSH points at the terminal's own paste.
 - **View in Browser** (`Ctrl+B`) shows a message's own inline (`cid:`) images: they are embedded as `data:` pictures in the export, so logos, charts and screenshots no longer show as broken images. Remote images are still blocked until you press `Ctrl+B` again. An inline image that can't be shown is counted in the status line. (#24, #11)
 - **Forward uses the quote marker.** With **Settings → Editor → Reply quote marker** on, a
   forward starts with the same `⁑` line as a reply: the forwarded message keeps its
