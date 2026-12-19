@@ -103,6 +103,10 @@ All notable changes to TideMail are documented in this file.
   OpenAI-compatible API. With the default **Server URL**, TideMail looks on
   ports 11434, 8080 and 1234 and fills in the one that answers.
   ([#225](https://github.com/allisonhere/tidemail/issues/225))
+- `attachment_open_cmd` in `[display]` opens attachments (`Alt+O`) with a program of your
+  choice instead of the system's default: a shell command line in which `{file}` stands
+  for the staged copy's path. The warnings for risky types and the refusal for encrypted
+  mail are unchanged.
 - The buttons on the Settings Support and About pages are clickable with mouse
   support on: one click presses them.
 - **Settings → Support** has a **Star on GitHub** button beside the sponsor
