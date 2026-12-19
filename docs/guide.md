@@ -2094,11 +2094,9 @@ plugin, see [`plugins.md`](plugins.md) and the Plugin API v1 docs in
 | In the summary overlay | `C` copies, `M` saves a `.md` file to the AI save path, `z` toggles quoted text, `Esc` closes |
 | `S` | Settings |
 | `T` | Theme picker |
-| `Alt+F` in compose | Attach a file (opens the file picker) |
+| `Alt+F` in compose | Attach a file (opens the file picker, or the command in `file_picker_cmd`) |
 | `Ctrl+S` / `Ctrl+D` in compose | Send the message (in the Vim body only `Ctrl+S`; `Ctrl+D` belongs to the editor there) |
 | `Ctrl+R` in compose | Remove the last attachment (not in the Vim body, where it is redo) |
-| `Alt+F` in compose | Attach a file (opens the file picker, or the command in `file_picker_cmd`) |
-| `Ctrl+R` in compose | Remove the last attachment |
 | `Ctrl+D` | Save attachments to folder |
 | `Alt+O` | Open one attachment with the default application (risky types ask first; encrypted mail is refused) |
 | `Ctrl+G` | AI grammar & spell check (compose). The preview fits the screen and scrolls with `↑`/`↓`, `PgUp`/`PgDn`, and `Home`/`End`; `y` accepts, `n` or `Esc` cancels |
