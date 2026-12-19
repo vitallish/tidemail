@@ -265,6 +265,32 @@ are preserved; collisions receive numeric suffixes before the extension
 (`report-1.pdf`), which can make a name slightly longer. Files are created with mode 0600. A fetch failure writes no files; an output error can leave
 earlier files saved. Repeating an export creates additional files.
 
+## Open an attachment
+
+```bash
+tidemail messages open cache:123 --list              # numbered attachments
+tidemail messages open cache:123 --attachment 1      # open number 1
+tidemail messages open cache:123 --attachment 2 --yes
+```
+
+Opens one attachment of a cached message with the system's default application, the
+way `Alt+O` does in the TUI, and prints the staged copy's path. It reads the cache
+only: an attachment whose contents were never downloaded fails with `open_failed`
+(open the message in the TUI first, or export it above). The same safety rules apply
+as in the TUI: ordinary documents, images and media open at once, while programs,
+scripts, macro-enabled Office files, web pages, archives, unfamiliar types and
+disguised files are refused with `confirmation_required` and the warning until you
+repeat the command with `--yes`; an attachment of encrypted (PGP or S/MIME) mail is
+refused with `encrypted`. The copy is kept in a private folder under the cache
+directory, since the program outlives the command; copies older than 24 hours are
+removed by a later `messages open` or the next TUI start. `--list` includes inline
+parts, marked `inline`. A bad or missing `--attachment` exits 2; an unknown ID is
+`not_found`. Over SSH or with no graphical session the default application cannot
+start (`open_failed`).
+
+Agent mode requires `attachments.open` for opening (default-denied; it starts a program
+on this computer) and `messages.metadata` for `--list`.
+
 ## Threads and read metadata
 
 `messages read cache:ID` also returns `reply_to`, `in_reply_to`, `references`,
@@ -391,6 +417,8 @@ agent_permissions = [
 ```
 
 `attachments.read` grants attachment export through `messages attachments`.
+`attachments.open` grants `messages open --attachment`, which starts a program on this
+computer.
 `messages.read` grants full cached body retrieval. `mail.send` grants the ability
 to send in agent mode, but the command still needs invocation approval through
 `--yes` or approved interactive preview. Agent queue processing and retry require
