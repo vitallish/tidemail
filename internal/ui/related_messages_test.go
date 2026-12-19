@@ -83,10 +83,19 @@ func TestRelatedSearchOpensTheThread(t *testing.T) {
 		t.Fatalf("related search: %d threads, %d rows; want one thread opened to 2 rows", len(m.messageThreads), len(m.messageRows))
 	}
 	// An ordinary search keeps threads closed.
-	m.expandedMessages, m.expansionView = nil, conversationView{}
+	m.toggledMessages, m.expansionView = nil, conversationView{}
 	m.searchQuery = "budget"
 	m.applyFilter()
 	if len(m.messageRows) != 1 {
 		t.Errorf("ordinary search: %d rows, want the thread collapsed to 1", len(m.messageRows))
+	}
+	// With conversations_open the thread is open already; the related search
+	// must not mark it, which would toggle it closed.
+	m.cfg.Display.ConversationsOpen = true
+	m.toggledMessages, m.expansionView = nil, conversationView{}
+	m.searchQuery = "related:42"
+	m.applyFilter()
+	if len(m.messageRows) != 2 {
+		t.Errorf("related search with conversations_open: %d rows, want 2", len(m.messageRows))
 	}
 }
