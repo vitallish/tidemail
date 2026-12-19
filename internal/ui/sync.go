@@ -274,17 +274,14 @@ func (m *Model) searchAllMessagesCmd(query string) tea.Cmd {
 	unreadFirst := m.cfg.Display.UnreadFirst
 	query = strings.TrimSpace(query)
 	generation, tagVersion := m.searchGeneration, m.mailTags.searchVersion
-	matches := m.serverSearchMatches
 	if database == nil || m.serverSearchCancel != nil || query == "" {
 		return nil
 	}
 	return func() tea.Msg {
 		result := MessagesLoadedMsg{ReadVersion: readVersion, Search: true, Query: query, SearchGeneration: generation, MailTagVersion: tagVersion}
-		if matches == nil {
-			result.Messages, result.Err = database.SearchAllMessages(query, unreadFirst)
-		} else {
-			result.Messages, result.Err = loadServerSearchMessages(database, matches, unreadFirst)
-		}
+		// After a server search the matches are in the cache, so the ordinary
+		// search shows them with everything an earlier run cached.
+		result.Messages, result.Err = database.SearchAllMessages(query, unreadFirst)
 		if result.Err == nil {
 			result.Annotations, result.Overrides = loadMessageClassification(database, result.Messages)
 		}

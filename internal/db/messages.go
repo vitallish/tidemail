@@ -260,6 +260,14 @@ func (db *DB) searchScopedMessages(query string, unreadFirst, unreadOnly bool, l
 		original := clause
 		clause += " AND messages.id IN (SELECT MIN(messages.id) FROM " + original + " GROUP BY " + messageKeySQL + ")"
 		args = append(args, append([]any(nil), args...)...)
+	} else if scope == nil && mode == searchInteractive {
+		// One row per message in the search list. The same mail sits in several
+		// folders (Gmail labels, All Mail, Archive), and a server search that
+		// asks All Mail caches a second copy of mail already held under INBOX.
+		// Copies are matched by Message-ID within one account, and the oldest
+		// cached row stays, normally the one that came from a regular sync.
+		clause = onePerMessage(clause)
+		args = append(args, append([]any(nil), args...)...)
 	}
 	total := 0
 	if limit >= 0 {
@@ -279,6 +287,16 @@ func (db *DB) searchScopedMessages(query string, unreadFirst, unreadOnly bool, l
 	defer rows.Close()
 	messages, err := scanMessagesWithContext(rows)
 	return messages, total, err
+}
+
+// onePerMessage keeps the oldest cached row of each message per account among
+// the rows clause matches; the caller passes clause's arguments twice. The
+// unary + keeps SQLite from driving the query from the IN list: with it, the
+// bundled SQLite (3.51) looked up each listed id in messages_fts, re-running
+// the MATCH once per row, and a short prefix like "in" took minutes on a
+// cache of 15,000 messages instead of 0.1 s.
+func onePerMessage(clause string) string {
+	return clause + " AND +messages.id IN (SELECT MIN(messages.id) FROM " + clause + " GROUP BY mailboxes.account_id, " + messageKeySQL + ")"
 }
 
 func (db *DB) GetMessage(id int64) (Message, error) {

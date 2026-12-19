@@ -1059,6 +1059,24 @@ func (c *Client) searchText(ctx context.Context, mailboxName string, text string
 	if strings.TrimSpace(text) == "" || limit <= 0 {
 		return nil, 0, nil
 	}
+	return c.searchCriteria(ctx, mailboxName, &imap.SearchCriteria{Text: []string{text}}, limit, nil, fetch)
+}
+
+// SearchCriteriaWithValidity is SearchTextWithValidity for any IMAP SEARCH
+// criteria (see SearchCriteria). UIDs in skip (already cached by the caller) are
+// left out before the newest limit are fetched, so asking again with the same
+// criteria reaches further back instead of returning the same messages.
+func (c *Client) SearchCriteriaWithValidity(ctx context.Context, mailboxName string, criteria *imap.SearchCriteria, limit int, skip map[uint32]bool) ([]db.Message, uint32, error) {
+	return c.searchCriteria(ctx, mailboxName, criteria, limit, skip, c.fetchNumSet)
+}
+
+func (c *Client) searchCriteria(ctx context.Context, mailboxName string, criteria *imap.SearchCriteria, limit int, skip map[uint32]bool, fetch func(imap.NumSet) ([]db.Message, error)) ([]db.Message, uint32, error) {
+	if c.conn == nil {
+		return nil, 0, fmt.Errorf("not connected")
+	}
+	if criteria == nil || limit <= 0 {
+		return nil, 0, nil
+	}
 	defer c.applyDeadline(ctx)()
 	// IMAP can reset transport deadlines between responses. Close this pooled
 	// connection on cancellation so a stalled server cannot hold up mail sync.
@@ -1077,11 +1095,14 @@ func (c *Client) searchText(ctx context.Context, mailboxName string, text string
 	if err != nil {
 		return nil, 0, err
 	}
-	data, err := c.conn.UIDSearch(&imap.SearchCriteria{Text: []string{text}}, nil).Wait()
+	data, err := c.conn.UIDSearch(criteria, nil).Wait()
 	if err != nil {
 		return nil, 0, fmt.Errorf("uid search: %w", err)
 	}
 	uids := data.AllUIDs()
+	if len(skip) > 0 {
+		uids = slices.DeleteFunc(uids, func(uid imap.UID) bool { return skip[uint32(uid)] })
+	}
 	if len(uids) == 0 {
 		return nil, validity, nil
 	}
