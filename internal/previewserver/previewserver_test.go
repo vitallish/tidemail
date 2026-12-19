@@ -23,7 +23,14 @@ func start(t *testing.T, ttl time.Duration) *Server {
 	return s
 }
 
-func get(t *testing.T, url, host string) (*http.Response, string) {
+// fetched is what the tests read from a response; the body is already read and
+// closed, so no test holds an open response.
+type fetched struct {
+	StatusCode int
+	Header     http.Header
+}
+
+func get(t *testing.T, url, host string) (fetched, string) {
 	t.Helper()
 	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
@@ -38,7 +45,7 @@ func get(t *testing.T, url, host string) (*http.Response, string) {
 	}
 	defer resp.Body.Close()
 	b, _ := io.ReadAll(resp.Body)
-	return resp, string(b)
+	return fetched{StatusCode: resp.StatusCode, Header: resp.Header}, string(b)
 }
 
 func TestListensOnLoopbackOnly(t *testing.T) {
@@ -143,7 +150,7 @@ func TestDocReturnsTheLatestContent(t *testing.T) {
 func TestEventStreamDeliversAnUpdateAndStopsOnClose(t *testing.T) {
 	s := start(t, time.Minute)
 	s.Set("t", "<p>1</p>")
-	resp, err := http.Get(s.URL() + "events")
+	resp, err := http.Get(s.URL() + "events") //nolint:bodyclose // closed by the defer below; the scanner goroutine reads it
 	if err != nil {
 		t.Fatal(err)
 	}
