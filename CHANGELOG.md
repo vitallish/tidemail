@@ -14,7 +14,7 @@ All notable changes to TideMail are documented in this file.
   A status-bar `ssh` badge shows the session, the copy message says when the terminal
   was only sent the text, and text over 100 KB is refused rather than cut. `clipboard`
   in `[display]` (`auto`, `osc52`, `local`) overrides detection, for example in a tmux
-  started outside SSH. Ctrl+V over SSH points at the terminal's own paste. (#29)
+  started outside SSH. Ctrl+V over SSH points at the terminal's own paste.
 
 ## v1.17.0
 

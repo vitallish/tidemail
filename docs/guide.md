@@ -2270,6 +2270,7 @@ previous guide. External links open in your browser.
 Press `o` to open the [online edition](https://mylivelab.com/tide/tidemail/help/)
 of the selected guide with screenshots and diagrams. Press `g` to switch back
 to shortcuts or `q` to close Help.
+
 ### Copy and paste over SSH
 
 Every copy in TideMail (message source, links, the log, the quoted message, text
