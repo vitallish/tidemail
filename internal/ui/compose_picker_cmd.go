@@ -75,11 +75,18 @@ func runFilePickerCmd(template string) (tea.Cmd, error) {
 		return nil, err
 	}
 	cmd := exec.Command("sh", "-c", pickerCommandLine(template, chooser))
-	return tea.ExecProcess(cmd, func(runErr error) tea.Msg {
+	return tea.ExecProcess(cmd, filePickerDone(chooser)), nil
+}
+
+// filePickerDone reads and removes the chooser file once the picker exits. The
+// result arrives wrapped (afterTerminalHandoff) so the model turns mouse
+// reporting back on after the picker had the terminal.
+func filePickerDone(chooser string) tea.ExecCallback {
+	return afterTerminalHandoff(func(runErr error) tea.Msg {
 		paths, rdErr := readChooserFile(chooser)
 		_ = os.Remove(chooser)
 		return filePickerDoneMsg{paths: paths, runErr: runErr, rdErr: rdErr}
-	}), nil
+	})
 }
 
 // startAttachPick handles Alt+F: the external picker when one is configured,

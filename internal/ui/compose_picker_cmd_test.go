@@ -159,3 +159,30 @@ func TestComposeUpdateHandlesFilePickerDone(t *testing.T) {
 		t.Fatalf("exit=%v attachments=%+v", exit, c.attachments)
 	}
 }
+
+// The picker runs with the terminal handed over, so its result comes back
+// wrapped (afterTerminalHandoff): the model turns mouse reporting back on and
+// compose still attaches the picked file.
+func TestFilePickerResultRestoresMouseAndAttaches(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "n.txt")
+	if err := os.WriteFile(p, []byte("hi"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cfg := config.DefaultConfig()
+	cfg.Display.MouseSupport = true
+	m := NewModel(nil, cfg, "dev", false)
+	m.overlay = overlayCompose
+	m.compose = NewCompose(config.AccountConfig{}, nil, nil)
+	chooser := filepath.Join(t.TempDir(), "chooser")
+	if err := os.WriteFile(chooser, []byte(p+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	next, cmd := m.Update(filePickerDone(chooser)(nil))
+	m = next.(Model)
+	if !hasType(collectMsgTypes(cmd), enableMouseType) {
+		t.Fatal("mouse reporting was not turned back on after the picker")
+	}
+	if len(m.compose.attachments) != 1 || m.compose.attachments[0].Name != "n.txt" {
+		t.Fatalf("attachments = %+v", m.compose.attachments)
+	}
+}
