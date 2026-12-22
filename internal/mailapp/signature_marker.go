@@ -53,8 +53,10 @@ func PrepareCompose(account config.AccountConfig, draft db.Draft) (smtp.Outgoing
 // ComposeHTML returns the HTML part that sending would produce for a draft body
 // and the account's signature, without validating recipients or sender. Sending
 // and the browser preview both come through composeBody, so they cannot differ.
+// Signature images are left as the file references them (embed_signature_images
+// is not applied): the preview has no cid: parts to resolve them against.
 func ComposeHTML(account config.AccountConfig, body string) (string, error) {
-	sigHTML, err := signatureHTMLFor(account)
+	sigHTML, _, err := signatureHTMLFor(account, false)
 	if err != nil {
 		return "", err
 	}
