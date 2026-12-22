@@ -6,6 +6,8 @@ import (
 	"image"
 	"image/color"
 	"image/png"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -176,12 +178,43 @@ func TestBuiltMessageIsRelatedAndPlainPartHasNoImageReferences(t *testing.T) {
 	}
 	msg.EnsureIdentity("sender@example.com")
 	raw := string(smtp.BuildEntity(msg))
-	for _, want := range []string{"multipart/related", "Content-Id: <" + msg.InlineImages[0].ContentID + ">", "Content-Disposition: inline"} {
+	for _, want := range []string{"multipart/related", "Content-ID: <" + msg.InlineImages[0].ContentID + ">", "Content-Disposition: inline"} {
 		if !strings.Contains(raw, want) {
 			t.Errorf("built message lacks %q", want)
 		}
 	}
 	if strings.Contains(raw, "![l](logo.png)") {
 		t.Error("the Markdown reference must not reach the recipient in any part")
+	}
+}
+
+// Upstream's embed_signature_images and these body images share
+// msg.InlineImages: on both send paths each must be appended to the other,
+// not replace it (vitallish/tidemail#48).
+func TestBodyAndSignatureImagesAreBothSent(t *testing.T) {
+	path := writeSig(t, `<p>Alice</p><img src="sig.png">`)
+	sig := testPNG(t, 20, 20)
+	if err := os.WriteFile(filepath.Join(filepath.Dir(path), "sig.png"), sig, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	acct := config.AccountConfig{User: "sender@example.com", SignatureHTMLFile: path, EmbedSignatureImages: true}
+	logo := testPNG(t, 50, 50)
+	compose, err := PrepareCompose(acct, imgDraft("![l](logo.png)\n\n⁂\n", att("logo.png", logo)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cli, err := Prepare(acct, imgDraft("![l](logo.png)\n", att("logo.png", logo)), true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, msg := range map[string]smtp.OutgoingMessage{"PrepareCompose": compose, "Prepare": cli} {
+		if len(msg.InlineImages) != 2 || !bytes.Equal(msg.InlineImages[0].Data, logo) || !bytes.Equal(msg.InlineImages[1].Data, sig) {
+			t.Fatalf("%s: want the body image then the signature image, got %d images", name, len(msg.InlineImages))
+		}
+		for _, img := range msg.InlineImages {
+			if !strings.Contains(msg.HTMLBody, "cid:"+img.ContentID) {
+				t.Fatalf("%s: HTML does not reference %s:\n%s", name, img.ContentID, msg.HTMLBody)
+			}
+		}
 	}
 }
