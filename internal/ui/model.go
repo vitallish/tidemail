@@ -18,6 +18,7 @@ import (
 
 	"github.com/allisonhere/tidemail/internal/ai"
 	"github.com/allisonhere/tidemail/internal/auth"
+	"github.com/allisonhere/tidemail/internal/clipboard"
 	"github.com/allisonhere/tidemail/internal/config"
 	"github.com/allisonhere/tidemail/internal/db"
 	"github.com/allisonhere/tidemail/internal/flash"
@@ -625,6 +626,7 @@ func NewModel(database *db.DB, cfg config.Config, currentVersion string, preview
 	setEditorSearchRegex(cfg.Display.ComposeSearchRegex)
 	setEditorWordWrap(cfg.Display.ComposeWordWrap)
 	smtp.SetTableStyle(cfg.Display.ComposeTableStyle, cfg.Display.ComposeTableCSS)
+	clipboard.SetMode(cfg.Display.Clipboard)
 	// The dictionary takes too long to load before the first frame: Init loads
 	// it in the background (loadSpellCmd).
 	installEditorSpell(nil)
@@ -2307,7 +2309,7 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if msg.Err != nil {
 			m.setComposeStatus("copy failed: "+msg.Err.Error(), true)
 		} else {
-			m.setComposeStatus("copied to clipboard", false)
+			m.setComposeStatus(copiedStatus(msg.Method), false)
 		}
 		return m, m.clearStatusCmd()
 
@@ -4863,6 +4865,11 @@ func (m *Model) renderStatusBarMarked() string {
 	}
 	if linkPart != "" {
 		parts = append(parts, linkPart)
+	}
+	if overSSH() {
+		// Standing, like the outbox part: copying behaves differently here, and
+		// a remote session is easy to forget (tmux, a long-lived terminal).
+		parts = append(parts, m.statusBarInlineText(sb, "ssh"))
 	}
 
 	if !m.searchMode && m.cfg.Display.ShowPaneHeaders && len(m.mailboxes) > 0 {
