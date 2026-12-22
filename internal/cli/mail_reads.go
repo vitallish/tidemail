@@ -19,8 +19,8 @@ import (
 	"github.com/allisonhere/tidemail/internal/mailapp"
 )
 
-// RunMailRead exposes mail without starting the UI. Only attachment export may contact IMAP;
-// unpack-tnef is the one action that writes, and only to the local cache.
+// RunMailRead exposes mail without starting the UI. Only attachment export may contact IMAP.
+// unpack-tnef changes the local cache.
 func RunMailRead(command string, args []string, out, errOut io.Writer) int {
 	jsonMode := false
 	for _, arg := range args {
