@@ -19,17 +19,20 @@ available): its part should be `Content-Type: application/ms-tnef`. A raw
 
 ## Behaviour
 
-- A part whose type is `application/ms-tnef` or `application/vnd.ms-tnef`, or
-  any part named `winmail.dat` (some senders label it
-  `application/octet-stream`), is decoded and replaced in the attachment list
+- A part whose type is `application/ms-tnef` or `application/vnd.ms-tnef` is
+  decoded and replaced in the attachment list
   by the files it contains, with their own names and a content type guessed
   from the extension (`mime.TypeByExtension`, else `application/octet-stream`).
 - If decoding fails or the TNEF holds no files, the `winmail.dat` part stays as
   it is today, so nothing is lost; the failure is not an error for the user.
+- If some files come back without contents, the unpacked ones are listed and
+  `winmail.dat` stays beside them, retyped `application/octet-stream` so a
+  later cache pass does not unpack the same files twice.
 - Body fallback: when the MIME message has no text or HTML body and the TNEF
-  carries one (an HTML body, or plain text), that becomes the body. RTF-only
-  bodies (compressed RTF) are out of scope for this branch; they stay unshown,
-  as today.
+  carries an HTML body, that becomes the body. The TNEF plain-text body
+  (`MAPIBody`) is not used: its encoding is unknown and no fixture exercises
+  it. RTF-only bodies (compressed RTF) are out of scope; they stay unshown, as
+  today.
 - The unpacked files behave like any other attachment: listed, opened with
   Alt+O (same `attachopen.Assess` checks), exported by
   `tidemail messages attachments`, forwarded, and counted by
@@ -46,18 +49,24 @@ available): its part should be `Content-Type: application/ms-tnef`. A raw
   when reading, because a part left on the server cannot be unpacked. The
   unpacked files then carry their data, and no `Part` path (they have no IMAP
   part of their own). Their `Ordinal` is the TNEF part's.
-- CLI: no new command is needed for users, since the existing
-  `messages attachments` export shows the unpacked files. For testing without
-  the UI and without a server, add `tidemail tnef unpack FILE --out DIR
-  [--json]` on the same `internal/tnefmail` core (owner rule, 2026-11-12:
-  every feature gets a CLI equivalent). It reads a local file and writes local
-  files only, so it needs no new agent capability. Entry in `docs/cli.md`.
+- Already-cached mail: sync stores a message once and never re-parses it, so
+  mail cached before this branch keeps `winmail.dat` (found during
+  implementation, 2026-12-22). `tidemail messages unpack-tnef (cache:ID |
+  --all) [--json]` rewrites those cached messages through
+  `mailapp.UnpackCachedTNEF` (`db.ReplaceAttachments`, one transaction, parts
+  kept in their original order). This is also the feature's CLI entry point
+  (owner rule, 2026-11-12), replacing the `tnef unpack FILE` command first
+  planned: it serves both purposes with one command. It writes the cache, so
+  under `--agent` it needs its own capability, `attachments.unpack`, denied by
+  default. Explicit, not automatic at startup: working-style says background
+  writes are opt-in.
 
 ## Decisions and rejected alternatives
 
 | Choice | Rejected | Why |
 |---|---|---|
-| Use `github.com/teamwork/tnef` | Write our own TNEF parser | Working-style rule: prefer the reference implementation. It is the Go decoder in common use. Caveats: untagged, last commit 2020-01-08 (`go list -m`, 2026-12-22); licence to be checked in the downloaded module before adding it. |
+| Use `github.com/teamwork/tnef` | Write our own TNEF parser | Working-style rule: prefer the reference implementation. It is the Go decoder in common use. MIT (checked in the module, 2026-12-22). Untagged, last commit 2020-01-08. Run on its 17 test files (2026-12-22): panics on 2 (`panic`, `garbage-at-end`), returns 8.3 names where the long name is only in MAPI properties (`ALLPRO~1.DAT`, `208225~1.mp3`), and empty data for files stored as MAPI objects. Hence the panic recovery and the keep-on-incomplete rule. If the owner's real Outlook mail shows 8.3 names, the next step is a fork of the library that reads `PR_ATTACH_LONG_FILENAME`. |
+| Detect by content type only | Also by the name `winmail.dat` | A container kept after a partial decode is retyped `application/octet-stream`; name detection would unpack it again. Revisit if a real sample arrives labelled octet-stream. |
 | Replace `winmail.dat` with its contents | Show both | The container is useless to the user, and Gmail and Thunderbird show only the contents. Keep the container only when decoding fails. |
 | Decode in `parseBody` (at fetch time) | Decode when the user opens `winmail.dat` | One place, and search, export, forward and the attachment count all see the real files without extra code. Cost: a TNEF part is always downloaded when reading (it is usually the message's whole payload anyway). |
 | Body fallback only when MIME has no body | Always prefer the TNEF body | The MIME body is what the sender's server chose to send; TNEF bodies are usually a duplicate. |

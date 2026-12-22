@@ -8,6 +8,14 @@ Press `c` to write a new message; [Composing](writing-mail.md#composing) below h
 
 ## Saving and opening attachments
 
+Outlook and Exchange sometimes send all of a message's attachments packed into one
+`winmail.dat` file (Microsoft's TNEF format). TideMail unpacks it and lists the
+files inside instead, with the message's HTML body when that is the only place
+the body is. Mail cached before this existed still shows `winmail.dat`;
+`tidemail messages unpack-tnef --all` rewrites those copies (see
+[CLI reference](cli-reference.md#unpack-winmaildat-tnef)). If only part of a
+`winmail.dat` can be decoded, it stays listed beside the files that came out.
+
 Attachment filenames encoded as MIME words are decoded for display, including
 names in older cached mail. Saving attachments with `Ctrl+D` keeps Chinese and
 other Unicode letters, digits, and combining marks. Only the last part of a name

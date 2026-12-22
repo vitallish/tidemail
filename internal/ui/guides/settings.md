@@ -260,3 +260,7 @@ the configured account; sync in the interface first if needed. Safe basenames
 and numeric suffixes preserve existing files. JSON lists absolute saved paths
 and attachment metadata. Files use mode 0600; a write error may leave earlier
 exports saved. See [CLI reference](cli-reference.md#export-attachments).
+
+`tidemail messages unpack-tnef (cache:ID | --all)` replaces cached
+`winmail.dat` (TNEF) parts with the files they carry. It changes only the local
+cache; under `--agent` it requires `attachments.unpack`, denied by default.

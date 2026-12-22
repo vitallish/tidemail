@@ -261,3 +261,58 @@ func (db *DB) FileAttachmentFlags(ids []int64) (map[int64]bool, error) {
 	}
 	return out, nil
 }
+
+// ReplaceAttachments swaps a message's stored attachments for atts, in order,
+// and sets has_attachment to match. html, when not empty, becomes the HTML
+// body of a message that has no body stored, and the search index is
+// refreshed. One transaction, so a failure leaves the old parts in place.
+func (db *DB) ReplaceAttachments(msgID int64, atts []Attachment, html string) error {
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback() //nolint:errcheck
+	if err := deleteAttachmentsForMessage(tx, msgID); err != nil {
+		return err
+	}
+	for _, a := range atts {
+		if _, err := saveAttachment(tx, msgID, a); err != nil {
+			return err
+		}
+	}
+	if _, err := tx.Exec(`UPDATE messages SET has_attachment = ? WHERE id = ?`, len(atts) > 0, msgID); err != nil {
+		return fmt.Errorf("update has_attachment: %w", err)
+	}
+	if html != "" {
+		if _, err := tx.Exec(`UPDATE messages SET body_html = ?
+			WHERE id = ? AND body_html = '' AND body_text = ''`, html, msgID); err != nil {
+			return fmt.Errorf("set body: %w", err)
+		}
+		if err := upsertMessageFTS(tx, msgID); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
+}
+
+// TNEFMessageIDs lists the messages that have a TNEF part (winmail.dat)
+// stored as an attachment, oldest first.
+func (db *DB) TNEFMessageIDs() ([]int64, error) {
+	rows, err := db.Query(`
+		SELECT DISTINCT message_id FROM attachments
+		WHERE lower(content_type) IN ('application/ms-tnef', 'application/vnd.ms-tnef')
+		ORDER BY message_id`)
+	if err != nil {
+		return nil, fmt.Errorf("list TNEF messages: %w", err)
+	}
+	defer rows.Close()
+	var ids []int64
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		ids = append(ids, id)
+	}
+	return ids, rows.Err()
+}
