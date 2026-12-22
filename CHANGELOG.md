@@ -42,6 +42,13 @@ All notable changes to TideMail are documented in this file.
 
 ### Added
 
+- Mail from Outlook and Exchange that arrives as a single `winmail.dat` (TNEF)
+  attachment now lists the files packed inside it, as Gmail and Thunderbird do.
+  A message sent with no other body shows the HTML body it carries. Mail synced
+  before this change keeps `winmail.dat` until you run
+  `tidemail messages unpack-tnef --all`, which rewrites the cached copies.
+  A `winmail.dat` that cannot be fully decoded stays listed next to whatever
+  could be taken out of it.
 - Settings → Display → **Conversations start open** (`conversations_open`) shows
   conversations expanded in the message list until you close them.
 - Conversation rows have a speech-bubble icon before the sender, with icons on and a

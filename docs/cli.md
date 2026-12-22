@@ -265,6 +265,29 @@ are preserved; collisions receive numeric suffixes before the extension
 (`report-1.pdf`), which can make a name slightly longer. Files are created with mode 0600. A fetch failure writes no files; an output error can leave
 earlier files saved. Repeating an export creates additional files.
 
+## Unpack winmail.dat (TNEF)
+
+```bash
+tidemail messages unpack-tnef cache:123 --json
+tidemail messages unpack-tnef --all
+```
+
+Outlook and Exchange can pack a message's attachments into one `winmail.dat`
+part (`application/ms-tnef`). Mail synced now is stored with the files unpacked;
+this command does the same to messages cached earlier. It reads and writes the
+local cache only and contacts no server. Give one `cache:ID` or `--all` (every
+cached message with a TNEF part). Each `winmail.dat` is replaced, in place, by
+the files inside it; if the message has no body of its own, the TNEF part's HTML
+body is stored as its body. A part that cannot be decoded, or whose contents are
+not cached, is left as it is. A part that decodes only partly is kept beside the
+files that came out, stored as `application/octet-stream`, so running the command
+again changes nothing.
+
+JSON `data.items` has one entry per message: `id`, `files` (names unpacked),
+`kept` (TNEF parts left in place) and `body` (whether a body was filled in).
+Plain output prints one line per message. Agent mode requires the separate
+`attachments.unpack` capability, denied by default.
+
 ## Threads and read metadata
 
 `messages read cache:ID` also returns `reply_to`, `in_reply_to`, `references`,
@@ -391,6 +414,8 @@ agent_permissions = [
 ```
 
 `attachments.read` grants attachment export through `messages attachments`.
+`attachments.unpack` grants `messages unpack-tnef`, which rewrites cached
+attachments.
 `messages.read` grants full cached body retrieval. `mail.send` grants the ability
 to send in agent mode, but the command still needs invocation approval through
 `--yes` or approved interactive preview. Agent queue processing and retry require

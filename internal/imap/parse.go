@@ -16,6 +16,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/allisonhere/tidemail/internal/db"
+	"github.com/allisonhere/tidemail/internal/tnefmail"
 	"github.com/emersion/go-imap/v2"
 	"github.com/emersion/go-imap/v2/imapclient"
 	"github.com/emersion/go-message"
@@ -736,6 +737,7 @@ func parseBody(raw []byte) (text, html string, attachments []bodyAttachment) {
 	}
 
 	ordinal := -1
+	var tnefHTML string
 	for {
 		part, err := r.NextPart()
 		if errors.Is(err, io.EOF) {
@@ -771,6 +773,22 @@ func parseBody(raw []byte) (text, html string, attachments []bodyAttachment) {
 		}
 		switch {
 		case strings.HasPrefix(ct, "multipart/"):
+		// Outlook's winmail.dat: list the files packed inside it instead.
+		case tnefmail.IsTNEF(ct):
+			files, body, keep := unpackTNEF(data, ordinal)
+			attachments = append(attachments, files...)
+			if tnefHTML == "" {
+				tnefHTML = body
+			}
+			if keep {
+				addAttachment()
+				// Kept beside files already taken out of it: stored as a
+				// plain file, so unpacking the cache again does not
+				// repeat them.
+				if len(files) > 0 {
+					attachments[len(attachments)-1].ContentType = "application/octet-stream"
+				}
+			}
 		// A text part explicitly marked as an attachment (e.g. a .txt file) is a
 		// file, not the message body.
 		case disposition == "attachment":
@@ -796,7 +814,34 @@ func parseBody(raw []byte) (text, html string, attachments []bodyAttachment) {
 			addAttachment()
 		}
 	}
+	// A message Outlook sent entirely as TNEF has no MIME body of its own.
+	if text == "" && html == "" && tnefHTML != "" {
+		html = tnefHTML
+		if stripped := stripHTML(html); meaningfulBodyText(stripped) {
+			text = stripped
+		}
+	}
 	return text, html, attachments
+}
+
+// unpackTNEF turns a TNEF part into the files it carries. keep reports that
+// the part itself should still be listed: it could not be decoded, or some of
+// its files came back without contents.
+func unpackTNEF(data []byte, ordinal int) (files []bodyAttachment, html string, keep bool) {
+	res, err := tnefmail.Unpack(data)
+	if err != nil {
+		return nil, "", true
+	}
+	for _, f := range res.Files {
+		files = append(files, bodyAttachment{
+			Filename:    f.Name,
+			ContentType: f.ContentType,
+			Disposition: "attachment",
+			Data:        f.Data,
+			Ordinal:     ordinal,
+		})
+	}
+	return files, res.HTML, res.Incomplete
 }
 
 // ExtractHTML returns the original decoded HTML body, without the terminal
