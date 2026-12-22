@@ -30,6 +30,8 @@ type serverSearchDone struct {
 	matches                  []serverSearchMatch
 	searched, failed, capped int
 	firstFailure             string
+	slowest                  string        // "Folder 4.2s", the folder that took longest
+	slowestTook              time.Duration // and how long
 }
 
 func (m Model) serverSearchQuery() string {
@@ -80,7 +82,7 @@ func (m Model) startServerSearch() (tea.Model, tea.Cmd) {
 	// A server search is limited to the last N days unless the query has a date;
 	// the window is written into the search field so it can be edited.
 	query, _ = mailapp.WithWindowText(query, time.Now(), m.cfg.Display.ServerSearchWindowDays)
-	if _, _, err := mailapp.ServerCriteria(query, time.Now()); err != nil {
+	if _, _, err := mailapp.ServerCriteria(m.db, query, time.Now()); err != nil {
 		m.setStatus("Server search: "+err.Error(), true)
 		return m, m.clearStatusCmd()
 	}
@@ -109,7 +111,11 @@ func (m Model) startServerSearch() (tea.Model, tea.Cmd) {
 				}
 				break
 			}
+			began := time.Now()
 			matches, capped, err := searchServerFolder(ctx, database, sessions, folder, query)
+			if took := time.Since(began); took > result.slowestTook {
+				result.slowestTook, result.slowest = took, folder.mailbox.Name
+			}
 			if err != nil {
 				result.failed++
 				if result.firstFailure == "" {
@@ -131,7 +137,7 @@ func (m Model) startServerSearch() (tea.Model, tea.Cmd) {
 func searchServerFolder(ctx context.Context, database *db.DB, sessions *imapClient.SessionPool, folder serverSearchFolder, query string) ([]serverSearchMatch, bool, error) {
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
-	criteria, _, err := mailapp.ServerCriteria(query, time.Now())
+	criteria, _, err := mailapp.ServerCriteria(database, query, time.Now())
 	if err != nil {
 		return nil, false, err
 	}
@@ -165,6 +171,9 @@ func (m Model) finishServerSearch(result serverSearchDone) (tea.Model, tea.Cmd) 
 	}
 	if result.capped > 0 {
 		m.serverSearchNote += fmt.Sprintf(" · %d limited to %d (search again for more)", result.capped, serverSearchLimit)
+	}
+	if result.slowestTook >= 3*time.Second {
+		m.serverSearchNote += fmt.Sprintf(" · slowest %s %.0fs", result.slowest, result.slowestTook.Seconds())
 	}
 	m.searchPending = true
 	if result.searched == 0 {
