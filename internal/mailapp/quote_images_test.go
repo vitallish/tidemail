@@ -45,7 +45,7 @@ func TestQuoteCarriesTheOriginalsInlineImageWhenAsked(t *testing.T) {
 	// Parse the real message: related part present, no reference left in the text part.
 	msg.EnsureIdentity("me@example.com")
 	raw := string(smtp.BuildEntity(msg))
-	for _, want := range []string{"multipart/related", "Content-Id: <" + cid + ">", "Content-Type: image/png"} {
+	for _, want := range []string{"multipart/related", "Content-ID: <" + cid + ">", "Content-Type: image/png"} {
 		if !strings.Contains(raw, want) {
 			t.Errorf("built message lacks %q", want)
 		}
