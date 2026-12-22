@@ -29,6 +29,9 @@ func PrepareCompose(account config.AccountConfig, draft db.Draft, opts ...Compos
 	o := applyOptions(opts)
 	if o.replyTo == "" {
 		o.replyTo = draft.InReplyTo
+		if o.replyTo == "" && draft.ForwardOf != "" {
+			o.replyTo, o.forward = draft.ForwardOf, true
+		}
 	}
 	sigHTML, sigImages, err := signatureHTMLFor(account, strings.Contains(draft.BodyText, SignatureMarker))
 	if err != nil {
