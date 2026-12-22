@@ -20,6 +20,7 @@ import (
 )
 
 // RunMailRead exposes mail without starting the UI. Only attachment export and search --server may contact IMAP.
+// unpack-tnef changes the local cache.
 func RunMailRead(command string, args []string, out, errOut io.Writer) int {
 	jsonMode := false
 	for _, arg := range args {
@@ -42,6 +43,9 @@ func RunMailRead(command string, args []string, out, errOut io.Writer) int {
 	}
 	if command == "messages" && action == "open" {
 		return runMessageOpen(args, out, errOut, jsonMode)
+	}
+	if command == "messages" && action == "unpack-tnef" {
+		return runMessageUnpackTNEF(args, out, errOut, jsonMode)
 	}
 	fs := flag.NewFlagSet(command+" "+action, flag.ContinueOnError)
 	fs.SetOutput(errOut)
