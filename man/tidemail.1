@@ -370,6 +370,16 @@ read and read --headers require messages.read.
 List/search --dedupe collapses normalized Message-IDs among matching rows before
 pagination and totals, keeping the smallest cache ID. Blank IDs remain separate.
 
+.SH UNPACK WINMAIL.DAT
+.B messages unpack-tnef (cache:ID | --all) [--agent] [--json]
+.PP
+Replace cached winmail.dat (application/ms-tnef) parts with the files they carry,
+in place, and fill in the HTML body of a message that has none. Local cache only;
+no server is contacted. Undecodable or uncached parts are left as they are; a
+partly decoded part is kept as application/octet-stream beside its files, so a
+second run changes nothing. Agent mode requires attachments.unpack, denied by
+default. JSON data.items has id, files, kept and body for each message.
+
 .SH ATTACHMENT EXPORT
 .B messages attachments cache:ID --out DIR [--agent] [--json]
 .PP

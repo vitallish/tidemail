@@ -9,6 +9,14 @@ that contains a path is used, and leading dots are removed so an attachment
 cannot create a hidden file. Long filenames are shortened at a valid UTF-8
 boundary, retaining short extensions.
 
+Outlook and Exchange sometimes send all of a message's attachments packed into one
+`winmail.dat` file (Microsoft's TNEF format). TideMail unpacks it and lists the
+files inside instead, with the message's HTML body when that is the only place
+the body is. Mail cached before this existed still shows `winmail.dat`;
+`tidemail messages unpack-tnef --all` rewrites those copies (see
+[CLI reference](cli-reference.md#unpack-winmaildat-tnef)). If only part of a
+`winmail.dat` can be decoded, it stays listed beside the files that came out.
+
 `Ctrl+D` opens a folder browser for the open message's attachments, starting in your
 downloads folder: the one set in **Settings → General → Downloads folder**,
 otherwise `XDG_DOWNLOAD_DIR` (the environment variable, or the line in
