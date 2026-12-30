@@ -1518,7 +1518,7 @@ It works from any field and before you have addressed the message. It does not
 save the draft and does not send anything.
 
 By default the preview is a file. `F4` writes the page to a private folder in
-your temporary directory (owner-only, cleaned up after an hour) and opens it. The
+your cache directory (owner-only, cleaned up after an hour) and opens it. The
 page does not change on its own, and TideMail never rewrites it behind your back:
 edit the draft, press `F4` again, and reload the browser tab. `F4` opens the
 browser each time; the file keeps the same name, so reloading an open tab also
@@ -1558,7 +1558,8 @@ loading anything from the network. If the body is invalid (for example two `⁂`
 signature markers), the status line says so, as it does when sending, and the live
 page keeps the last good version.
 
-The preview does not show the plain-text part, attachments, PGP signing or
+A message set to plain text (`Alt+T`) is previewed as the text it is sent with,
+wrapped and signed. For an HTML message the preview does not show the plain-text part, attachments, PGP signing or
 encryption, or inline images (drafts cannot carry those yet). Mail clients
 restyle HTML in their own ways, so this is a close preview, not a guarantee:
 Gmail, Outlook and dark-mode clients can still differ.

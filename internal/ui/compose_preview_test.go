@@ -27,7 +27,7 @@ type browserLog struct {
 
 func captureBrowser(t *testing.T) *browserLog {
 	t.Helper()
-	t.Setenv("TMPDIR", t.TempDir())
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 	log := &browserLog{}
 	old := openEmailBrowser
 	openEmailBrowser = func(configured, target string) error {
@@ -397,5 +397,20 @@ func TestServerModeOffByDefault(t *testing.T) {
 	}
 	if config.DefaultConfig().Display.ComposePreviewServer {
 		t.Fatal("DefaultConfig must leave the live preview server off")
+	}
+}
+
+func TestLivePreviewFollowsTheFormat(t *testing.T) {
+	captureBrowser(t)
+	serverMode(t)
+	c, _ := previewCompose(previewBody).previewDraft()
+	srv := c.preview.srv
+	t.Cleanup(srv.Close)
+	if _, html := serverDoc(t, srv); !strings.Contains(html, "<strong>in</strong>") {
+		t.Fatalf("HTML message: %q", html)
+	}
+	c = c.toggleFormat().refreshLivePreview()
+	if _, html := serverDoc(t, srv); !strings.HasPrefix(html, "<pre") || !strings.Contains(html, "**in**") {
+		t.Fatalf("plain text message: %q", html)
 	}
 }

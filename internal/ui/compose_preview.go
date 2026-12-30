@@ -56,6 +56,7 @@ type livePreview struct {
 	live    bool                  // a tick chain is running (server mode)
 	subject string                // what the server last received, to spot changes
 	body    string                // (raw draft text, so an unchanged tick converts nothing)
+	plain   bool
 }
 
 func previewTick() tea.Cmd {
@@ -73,6 +74,15 @@ func openPreviewCmd(target, note string) tea.Cmd {
 	}
 }
 
+// previewHTML is what the browser shows for body: the HTML part, or the text of
+// a message that is sent as plain text only.
+func (c ComposeModel) previewHTML(body string) (string, error) {
+	if c.plainText() {
+		return mailapp.ComposePlainPreview(c.selectedAccount(), body)
+	}
+	return mailapp.ComposeHTML(c.selectedAccount(), body)
+}
+
 // previewDraft shows the HTML part this draft would be sent with in the
 // browser. The HTML comes from the function sending uses, so what is shown is
 // what goes out. It neither saves nor sends, and recipients are not required.
@@ -83,7 +93,7 @@ func openPreviewCmd(target, note string) tea.Cmd {
 // if the server cannot start it falls back to the static file and says so.
 func (c ComposeModel) previewDraft() (ComposeModel, tea.Cmd) {
 	body, subject := c.bodyInput.Value(), c.subjectInput.Value()
-	html, err := mailapp.ComposeHTML(c.selectedAccount(), body)
+	html, err := c.previewHTML(body)
 	if err != nil {
 		c.statusMsg = err.Error()
 		c.isErr = true
@@ -94,7 +104,7 @@ func (c ComposeModel) previewDraft() (ComposeModel, tea.Cmd) {
 		srv, err := c.ensurePreviewServer()
 		if err == nil {
 			srv.Set(previewTitle(subject), html)
-			c.preview.subject, c.preview.body = subject, body
+			c.preview.subject, c.preview.body, c.preview.plain = subject, body, c.plainText()
 			c.statusMsg, c.isErr = "Opening live preview in browser…", false
 			open := openPreviewCmd(srv.URL(), "Live preview opened in browser; it updates as you type")
 			if c.preview.live {
@@ -151,11 +161,11 @@ func (c ComposeModel) refreshLivePreview() ComposeModel {
 	}
 	srv.Touch()
 	body, subject := c.bodyInput.Value(), c.subjectInput.Value()
-	if body == c.preview.body && subject == c.preview.subject {
+	if body == c.preview.body && subject == c.preview.subject && c.plainText() == c.preview.plain {
 		return c
 	}
-	c.preview.subject, c.preview.body = subject, body // do not retry until it changes again
-	if html, err := mailapp.ComposeHTML(c.selectedAccount(), body); err == nil {
+	c.preview.subject, c.preview.body, c.preview.plain = subject, body, c.plainText() // do not retry until it changes again
+	if html, err := c.previewHTML(body); err == nil {
 		srv.Set(previewTitle(subject), html)
 	}
 	return c
