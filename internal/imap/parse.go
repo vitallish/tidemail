@@ -1190,7 +1190,7 @@ func (c *Client) SearchCriteriaWithValidity(ctx context.Context, mailboxName str
 	return c.searchCriteria(ctx, mailboxName, criteria, limit, skip, c.fetchNumSet)
 }
 
-func (c *Client) searchCriteria(ctx context.Context, mailboxName string, criteria *imap.SearchCriteria, limit int, skip map[uint32]bool, fetch func(imap.NumSet) ([]db.Message, error)) ([]db.Message, uint32, error) {
+func (c *Client) searchCriteria(ctx context.Context, mailboxName string, criteria *imap.SearchCriteria, limit int, skip map[uint32]bool, fetch fetchSet) ([]db.Message, uint32, error) {
 	if c.conn == nil {
 		return nil, 0, fmt.Errorf("not connected")
 	}

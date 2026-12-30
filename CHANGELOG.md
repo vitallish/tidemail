@@ -27,35 +27,6 @@ All notable changes to TideMail are documented in this file.
   search from the command line, then answers from the cache. Agents need the
   `messages.search_server` capability.
 
-### Changed
-
-- The Support page's Pac-Man now catches the coffee on the first pass instead of the
-  second, and the animation plays once: after the broom sweeps him away the counter
-  stays empty, with the lane in the panel's own background, until you reopen the
-  page. The plain (VT52) Support page is unchanged.
-- A tag color you choose is adjusted when it is drawn so it works on any theme: it
-  keeps its hue and saturation, moves lighter or darker until it stands out from the
-  row it sits on, and gets readable text. A color that already works is unchanged.
-  Per-tag IMAP colors are fitted the same way. On the monochrome themes the color is
-  drawn as the gray of the same lightness.
-- On monochrome themes the Settings About and Support illustrations are drawn in
-  gray and per-account accent colors are not drawn (they are kept and return on any
-  other theme).
-- The sync that runs when TideMail starts now shows the `syncing...` status and the
-  sidebar spinner while it fetches, so you can tell mail is still arriving. Timers,
-  push updates, refreshes after waking from sleep and background folder refreshes
-  stay quiet, as before.
-
-### Fixed
-
-- Bulleted and numbered lists lost their markers in the styled reader (`First item`
-  instead of `• First item`, `1One` instead of `1. One`): the glamour theme blanked
-  the item and enumeration prefixes. Present since v1.1.1.
-- A bounce (delivery failure) no longer lists its delivery-status report and the
-  copy of your original message's headers as `attachment.bin` files. Those
-  machine-readable parts are hidden, and the explanation in the message text is
-  unchanged. An attached message is named `attachment.eml`.
-
 ## v1.17.0
 
 ### Security
