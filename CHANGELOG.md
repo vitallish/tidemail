@@ -4,6 +4,12 @@ Please report bugs ;)
 
 All notable changes to TideMail are documented in this file.
 
+## Unreleased
+
+### Added
+
+- **View in Browser** (`Ctrl+B`) shows a message's own inline (`cid:`) images: they are embedded as `data:` pictures in the export, so logos, charts and screenshots no longer show as broken images. Remote images are still blocked until you press `Ctrl+B` again. An inline image that can't be shown is counted in the status line.
+
 ## v1.17.0
 
 ### Security
