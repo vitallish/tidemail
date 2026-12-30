@@ -86,6 +86,19 @@ All notable changes to TideMail are documented in this file.
   `is:starred`, `OR`, `-` to exclude, and quoted phrases that keep word order.
   Plain words behave as before. The `tidemail messages search` command takes
   the same operators.
+- Server search (`Ctrl+G`) takes the search operators: words, `from:`, `to:`, `cc:`,
+  `subject:`, `body:`, dates, `is:unread`/`is:starred`, `OR` and `-` go to the IMAP
+  server as one search. Pressing `Ctrl+G` again caches the next 25 matches per
+  folder instead of the same newest 25, and the list is the cached search for the
+  query, so it grows. Unless the query has a date it asks only for the last
+  `server_search_window_days` days (default 365, **Settings → Editor**, `0` = no
+  limit); the window is written into the search field as `after:365d`.
+  An account with an All Mail folder (Gmail, Proton Bridge) is searched there plus
+  Spam and Trash, not label by label, and the search list shows a message that sits
+  in several folders once per account.
+- `tidemail messages search QUERY --server [--account ID]` runs the same server
+  search from the command line, then answers from the cache. Agents need the
+  `messages.search_server` capability.
 
 ## v1.17.0
 
