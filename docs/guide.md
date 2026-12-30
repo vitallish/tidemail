@@ -2229,6 +2229,28 @@ indented or fenced code and links are left whole. The account's text
 signature is used, never its HTML signature file.
 
 ### Signatures
+### Rebinding keys
+
+Most keys are fixed, but a few can be changed in a `[keys]` table in
+`config.toml`. Each entry is a key name and a list of keys; the first key is the
+one shown in hints and help. Currently supported:
+
+| Name | Default | Action |
+|---|---|---|
+| `AttachFile` | `alt+f` | Attach a file in compose |
+| `OpenAttach` | `alt+o` | Open one attachment of the open message |
+
+```toml
+[keys]
+AttachFile = ["ctrl+o"]   # for terminals or setups where Alt chords don't work
+OpenAttach = ["w"]
+```
+
+An unknown name, or an entry with no key, is reported in the status line and
+ignored; the other entries still apply. TideMail does not check that the new
+key is free, so pick one that nothing else in the same screen uses. The compose
+footer and the command palette follow the new key. Changes apply at startup and
+after saving Settings.
 
 A standalone `⁂` in the compose body marks where your signature will be inserted
 when sending. New messages, replies, forwards, and email-link compositions include
