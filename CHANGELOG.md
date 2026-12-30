@@ -29,6 +29,10 @@ All notable changes to TideMail are documented in this file.
   choice instead of the system's default: a shell command line in which `{file}` stands
   for the staged copy's path. The warnings for risky types and the refusal for encrypted
   mail are unchanged.
+- `tidemail messages open cache:ID --list` numbers a cached message's attachments and
+  `--attachment N` opens one with the default application, with the same safety rules as
+  `Alt+O`: risky types need `--yes`, encrypted mail is refused. Agents need the new,
+  default-denied `attachments.open` capability.
 
 ## v1.17.0
 
