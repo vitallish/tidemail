@@ -83,6 +83,14 @@ All notable changes to TideMail are documented in this file.
   text (also **Paste image from clipboard** in the command palette): it is attached as
   `image-1.png` and `![](image-1.png)` is written at the cursor. Linux (Wayland through
   `wl-paste`, X11 through `xclip`); other platforms report that it is not supported yet.
+- Reply quote marker (optional, **Settings → Editor → Reply quote marker** or
+  `compose_reply_marker = true`): a new reply holds a `⁅ quoted message ⁆` line
+  that becomes the original, with its tables, lists and links, when previewed or
+  sent (plus a `> ` text copy). Move or delete the line to reply above, below or
+  inline, or send no quote. `F3` views or copies the original; `e` there expands it
+  into editable Markdown. `tidemail draft create|send --in-reply-to cache:ID --quote
+  marker|text|none` builds the same reply from the command line (`--in-reply-to` alone only
+  threads, as before; `--quote` also fills in the subject, recipient and quote).
 
 ### Fixed
 
@@ -101,6 +109,10 @@ All notable changes to TideMail are documented in this file.
 - Retention works on mail servers that reject date searches, such as Seznam's.
   TideMail now reads the messages' dates and compares them itself there, instead
   of failing with "Bad token (expecting date specification)".
+- The read-only view of the quoted message (`F3` in a reply) wraps long lines and
+  URLs to the width of the text area instead of cutting them off at the edge, and
+  scrolls through the wrapped text. Copying (`y`) still gives the original text,
+  without added line breaks.
 
 ## v1.16.0
 
