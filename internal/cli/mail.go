@@ -313,7 +313,7 @@ func runComposeCLI(draftOnly bool, args []string, in io.Reader, out, errOut io.W
 		var code int
 		var failure *replyError
 		if forwardID != "" {
-			d, quoteOpts, failure = applyForward(d, cfg, agent, forwardID, quoteMode, signature && !noSignature, withImages)
+			d, quoteOpts, failure = applyForward(d, a, cfg, agent, forwardID, quoteMode, signature && !noSignature, withImages)
 		} else {
 			d, quoteOpts, failure = applyReply(d, a, cfg, agent, replyTo, quoteMode, signature && !noSignature, withImages)
 		}

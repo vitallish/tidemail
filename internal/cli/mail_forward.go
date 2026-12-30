@@ -16,7 +16,7 @@ import (
 // does: a "Fwd:" subject, the original's attachments, no threading (a forward must
 // not join the original's conversation), the draft remembering what it forwards,
 // and the original quoted as quoteMode says. The recipient stays the caller's.
-func applyForward(d db.Draft, cfg config.Config, agent bool, forward, quoteMode string, signature, quoteImages bool) (db.Draft, []mailapp.ComposeOption, *replyError) {
+func applyForward(d db.Draft, a config.AccountConfig, cfg config.Config, agent bool, forward, quoteMode string, signature, quoteImages bool) (db.Draft, []mailapp.ComposeOption, *replyError) {
 	if quoteMode != "marker" && quoteMode != "text" && quoteMode != "none" {
 		return d, nil, &replyError{"invalid_arguments", "--quote must be marker, text or none", 2}
 	}
@@ -43,6 +43,9 @@ func applyForward(d db.Draft, cfg config.Config, agent bool, forward, quoteMode 
 		return d, nil, &replyError{"invalid_arguments", "that message has no Message-ID to forward", 2}
 	}
 	d.ForwardOf = original.MessageID
+	if d.Format == "" && a.MailFormat == config.MailFormatMatch {
+		d.Format = mailapp.FormatFor(a, &original)
+	}
 	if strings.TrimSpace(d.Subject) == "" {
 		d.Subject = original.Subject
 		if !strings.HasPrefix(strings.ToLower(strings.TrimSpace(d.Subject)), "fwd:") {
