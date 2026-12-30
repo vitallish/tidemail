@@ -21,6 +21,10 @@ All notable changes to TideMail are documented in this file.
   in `[display]` (`auto`, `osc52`, `local`) overrides detection, for example in a tmux
   started outside SSH. Ctrl+V over SSH points at the terminal's own paste.
 - **View in Browser** (`Ctrl+B`) shows a message's own inline (`cid:`) images: they are embedded as `data:` pictures in the export, so logos, charts and screenshots no longer show as broken images. Remote images are still blocked until you press `Ctrl+B` again. An inline image that can't be shown is counted in the status line.
+- `file_picker_cmd` in `[display]` runs your own file manager for `Alt+F` in
+  compose, e.g. `yazi --chooser-file={chooser}`. TideMail suspends while it
+  runs and attaches every path the picker writes to the `{chooser}` file. Unix
+  only; the built-in browser stays the default.
 
 ## v1.17.0
 
