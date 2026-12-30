@@ -99,6 +99,12 @@ All notable changes to TideMail are documented in this file.
   `--no-quote-images` do the same on the command line. PNG, JPEG and GIF parts cached
   with the original, up to 5 MB; anything else keeps its alt text and never blocks a
   send. (#19)
+- **Forward uses the quote marker.** With **Settings → Editor → Reply quote marker** on, a
+  forward starts with the same `⁑` line as a reply: the forwarded message keeps its
+  tables, lists and links, with a "Forwarded message" header block, and `F3`, `e` and
+  `F10` work on it. The draft remembers what it forwards (`drafts.forward_of`), not
+  as In-Reply-To. Attachments are carried as before. `tidemail send|draft create
+  --forward cache:ID [--quote marker|text|none]` does the same on the command line. (#20)
 
 ### Fixed
 

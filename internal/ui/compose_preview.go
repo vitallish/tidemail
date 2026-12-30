@@ -81,10 +81,10 @@ func openPreviewCmd(target, note string) tea.Cmd {
 // wrong with its images, or the text of a message sent as plain text only.
 func (c ComposeModel) previewHTML(body string) (html string, problems []string, err error) {
 	if c.plainText() {
-		html, err = mailapp.ComposePlainPreview(c.selectedAccount(), body, quoteOptions(c.inReplyTo, c.quoteImages)...)
+		html, err = mailapp.ComposePlainPreview(c.selectedAccount(), body, c.quoteOptions()...)
 		return html, nil, err
 	}
-	return mailapp.ComposeHTML(c.selectedAccount(), body, c.draftAttachments(), quoteOptions(c.inReplyTo, c.quoteImages)...)
+	return mailapp.ComposeHTML(c.selectedAccount(), body, c.draftAttachments(), c.quoteOptions()...)
 }
 
 // previewDraft shows the HTML part this draft would be sent with in the
