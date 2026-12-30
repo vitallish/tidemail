@@ -1882,7 +1882,6 @@ longer than 72 columns wrap at a space when the message is sent; quotes, tables,
 indented or fenced code and links are left whole. The account's text
 signature is used, never its HTML signature file.
 
-### Signatures
 ### Rebinding keys
 
 Most keys are fixed, but a few can be changed in a `[keys]` table in
@@ -1905,6 +1904,8 @@ ignored; the other entries still apply. TideMail does not check that the new
 key is free, so pick one that nothing else in the same screen uses. The compose
 footer and the command palette follow the new key. Changes apply at startup and
 after saving Settings.
+
+### Signatures
 
 A standalone `⁂` in the compose body marks where your signature will be inserted
 when sending. New messages, replies, forwards, and email-link compositions include
