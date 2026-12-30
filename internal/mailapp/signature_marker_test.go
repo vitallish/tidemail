@@ -3,6 +3,7 @@ package mailapp
 import (
 	"context"
 	"errors"
+	"html"
 	"io"
 	"mime"
 	"mime/multipart"
@@ -314,5 +315,39 @@ func TestComposeStyledTableInRealisticMessage(t *testing.T) {
 	}
 	if strings.Contains(h, "<style") {
 		t.Fatalf("styling must be inline, found a <style> block:\n%s", h)
+	}
+}
+
+// The preview and sending share composeBody; this pins that ComposeHTML stays
+// identical to the HTML part PrepareCompose produces, with and without a marker.
+func TestComposeHTMLMatchesPrepareCompose(t *testing.T) {
+	a := config.AccountConfig{User: "sender@example.com", Signature: "Alice"}
+	for _, body := range []string{"plain **text**\n", "plain **text**\n\n⁂\n", ""} {
+		sent, err := PrepareCompose(a, db.Draft{To: "reader@example.com", BodyText: body})
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := ComposeHTML(a, body)
+		if err != nil || got != sent.HTMLBody {
+			t.Fatalf("body %q: ComposeHTML = %q (%v), PrepareCompose = %q", body, got, err, sent.HTMLBody)
+		}
+	}
+	if _, err := ComposeHTML(a, "a\n\n⁂\n\nb\n\n⁂\n"); err == nil {
+		t.Fatal("two markers must be an error, as when sending")
+	}
+}
+
+// The preview of a plain text message shows the very text that is sent.
+func TestComposePlainPreviewMatchesPrepareCompose(t *testing.T) {
+	a := config.AccountConfig{User: "sender@example.com", Signature: "Alice <a@example.com>", MailFormat: config.MailFormatPlain}
+	body := strings.Repeat("a <b> & c ", 12) + "\n\n⁂\n"
+	sent, err := PrepareCompose(a, db.Draft{To: "reader@example.com", BodyText: body})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := ComposePlainPreview(a, body)
+	want := `<pre style="white-space: pre-wrap">` + html.EscapeString(sent.Body) + "</pre>"
+	if err != nil || got != want || sent.HTMLBody != "" {
+		t.Fatalf("ComposePlainPreview = %q (%v), want %q", got, err, want)
 	}
 }

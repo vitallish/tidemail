@@ -33,6 +33,13 @@ All notable changes to TideMail are documented in this file.
   `--attachment N` opens one with the default application, with the same safety rules as
   `Alt+O`: risky types need `--yes`, encrypted mail is refused. Agents need the new,
   default-denied `attachments.open` capability.
+- `F4` in compose (or **Preview draft in browser** in the command palette) opens the
+  HTML part of the draft in your browser exactly as it would be sent, before you
+  send it. Nothing is saved or sent, and recipients are not required. The page is
+  a static file; press `F4` again to refresh it. Optionally
+  (`compose_preview_server = true`, or **Settings → Editor → Live preview
+  server**) it is served from a loopback-only local server and updates as you
+  type, with no reload. See "Previewing a draft in the browser" in the guide.
 
 ## v1.17.0
 
