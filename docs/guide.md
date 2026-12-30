@@ -1514,6 +1514,9 @@ opens your file manager). The image is then sent **inline**, inside the message 
 as a separate attachment. Other attached files stay ordinary attachments. The name is matched
 without regard to upper or lower case, and the same image can be used more than once.
 
+A message set to plain text (`Alt+T`) has no HTML part to show an image in: the image is sent as
+an ordinary attachment, and the text says `[image: Kaplan-Meier curves]` where it was.
+
 **No file paths.** `![x](/home/me/fig.png)` and `![x](~/fig.png)` are errors, and so are `file:`
 and `cid:` sources. The draft carries the image bytes itself, so it keeps working if you move or
 delete the original file, and no path from your machine ends up in the message or in the text
@@ -1607,9 +1610,9 @@ signature markers), the status line says so, as it does when sending, and the li
 page keeps the last good version.
 
 A message set to plain text (`Alt+T`) is previewed as the text it is sent with,
-wrapped and signed. For an HTML message the preview does not show the plain-text part, attachments, PGP signing or
-encryption, or inline images (drafts cannot carry those yet). Mail clients
-The preview does not show the plain-text part, other attachments, or PGP signing or
+wrapped and signed.
+
+For an HTML message the preview does not show the plain-text part, other attachments, or PGP signing or
 encryption. Inline images are shown as they will be sent (see "Images in messages"),
 and remote images are loaded by your browser: that tells the image's host your address,
 as it would when the recipient opens the message. Mail clients

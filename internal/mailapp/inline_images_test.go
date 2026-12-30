@@ -218,3 +218,28 @@ func TestBodyAndSignatureImagesAreBothSent(t *testing.T) {
 		}
 	}
 }
+
+// A plain text message has no HTML part to show an image in, so the image must
+// stay an ordinary attachment however the Markdown refers to it.
+func TestPlainTextMessageKeepsImagesAsAttachments(t *testing.T) {
+	for _, body := range []string{"Hi\n\n![The logo](logo.png)\n", "Hi\n\n![The logo][l]\n\n[l]: logo.png\n"} {
+		d := imgDraft(body, att("logo.png", testPNG(t, 24, 8)))
+		d.Format = FormatPlain
+		cli, err := Prepare(imgAccount, d, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		tui, err := PrepareCompose(imgAccount, d)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for name, msg := range map[string]smtp.OutgoingMessage{"Prepare": cli, "PrepareCompose": tui} {
+			if len(msg.Attachments) != 1 || len(msg.InlineImages) != 0 || msg.HTMLBody != "" {
+				t.Errorf("%s %q: %d attachments, %d inline, HTML %q", name, body, len(msg.Attachments), len(msg.InlineImages), msg.HTMLBody)
+			}
+		}
+		if strings.Contains(body, "](logo.png)") && !strings.Contains(tui.Body, "[image: The logo]") {
+			t.Errorf("text = %q", tui.Body)
+		}
+	}
+}
