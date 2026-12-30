@@ -54,7 +54,10 @@ type Attachment struct {
 type InlineImage struct {
 	ContentType string
 	ContentID   string // bare ID, generated once during message preparation
-	Data        []byte
+	// Name, when set, is sent as the part's file name, for mail apps that list
+	// inline images as files.
+	Name string `json:"name,omitempty"`
+	Data []byte
 }
 
 type OutgoingMessage struct {
@@ -644,10 +647,14 @@ func addHTMLAlternative(w *multipart.Writer, msg OutgoingMessage) {
 	// RFC 2387: with no start parameter, the first part is the root.
 	addHTMLPart(related, msg.HTMLBody)
 	for _, img := range msg.InlineImages {
+		var typeParams, dispParams map[string]string
+		if img.Name != "" {
+			typeParams, dispParams = map[string]string{"name": img.Name}, map[string]string{"filename": img.Name}
+		}
 		addBinaryPart(related, textproto.MIMEHeader{
-			"Content-Type":              {mime.FormatMediaType(img.ContentType, nil)},
+			"Content-Type":              {mime.FormatMediaType(img.ContentType, typeParams)},
 			"Content-ID":                {"<" + img.ContentID + ">"},
-			"Content-Disposition":       {"inline"},
+			"Content-Disposition":       {mime.FormatMediaType("inline", dispParams)},
 			"Content-Transfer-Encoding": {"base64"},
 		}, img.Data)
 	}
@@ -711,9 +718,13 @@ func NewMarkdown(opts ...goldmark.Option) goldmark.Markdown {
 var markdownConverter = NewMarkdown()
 
 // MarkdownToHTML converts Markdown text to HTML using goldmark.
-func MarkdownToHTML(md string) string {
+func MarkdownToHTML(md string) string { return MarkdownToHTMLOpts(md) }
+
+// MarkdownToHTMLOpts is MarkdownToHTML with extra goldmark options, for callers
+// that add behaviour such as inline image handling to the shared converter.
+func MarkdownToHTMLOpts(md string, opts ...goldmark.Option) string {
 	var buf bytes.Buffer
-	if err := NewMarkdown().Convert([]byte(md), &buf); err != nil {
+	if err := NewMarkdown(opts...).Convert([]byte(md), &buf); err != nil {
 		return ""
 	}
 	return buf.String()
