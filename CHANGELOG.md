@@ -13,6 +13,13 @@ All notable changes to TideMail are documented in this file.
   that Gmail honours:
   `none` (default, unchanged), `basic`, or `custom` with your own CSS in
   `compose_table_css` (config file only). See "Tables in messages" in the guide.
+- **Copying over SSH.** Over an SSH session copies now go to your terminal's clipboard
+  first (an OSC 52 escape written to the controlling terminal, wrapped for tmux and
+  screen) instead of a local tool that would fill the remote machine's clipboard.
+  A status-bar `ssh` badge shows the session, the copy message says when the terminal
+  was only sent the text, and text over 100 KB is refused rather than cut. `clipboard`
+  in `[display]` (`auto`, `osc52`, `local`) overrides detection, for example in a tmux
+  started outside SSH. Ctrl+V over SSH points at the terminal's own paste.
 
 ## v1.17.0
 

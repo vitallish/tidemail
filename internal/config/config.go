@@ -259,8 +259,9 @@ type DisplayConfig struct {
 	// HTMLLayout draws HTML mail with the layout engine, which keeps the
 	// sender's columns, alignment and colors, instead of converting it to
 	// Markdown. Off by default while it is new.
-	HTMLLayout bool `toml:"html_layout"`
-	ShowSender bool `toml:"show_sender"`
+	HTMLLayout bool   `toml:"html_layout"`
+	ShowSender bool   `toml:"show_sender"`
+	Clipboard  string `toml:"clipboard"` // copy path: "auto" (terminal escape first over SSH), "osc52" or "local"; config file only
 	// AccountColorHighlight draws the message list's cursor row in the message's
 	// account color in views that mix accounts. Off uses the theme's highlight.
 	AccountColorHighlight bool `toml:"account_color_highlight"`
