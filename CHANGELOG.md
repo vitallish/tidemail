@@ -32,6 +32,13 @@ All notable changes to TideMail are documented in this file.
 - Compose underlines text that will be sent as a link in HTML mail. Suggested by
   [@assistcontrol](https://github.com/assistcontrol).
 - `o` on a line with more than one link lists them so you can choose.
+- Mail from Outlook and Exchange that arrives as a single `winmail.dat` (TNEF)
+  attachment now lists the files packed inside it, as Gmail and Thunderbird do.
+  A message sent with no other body shows the HTML body it carries. Mail synced
+  before this change keeps `winmail.dat` until you run
+  `tidemail messages unpack-tnef --all`, which rewrites the cached copies.
+  A `winmail.dat` that cannot be fully decoded stays listed next to whatever
+  could be taken out of it.
 
 ### Fixed
 
