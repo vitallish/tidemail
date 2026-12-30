@@ -105,6 +105,11 @@ All notable changes to TideMail are documented in this file.
   `F10` work on it. The draft remembers what it forwards (`drafts.forward_of`), not
   as In-Reply-To. Attachments are carried as before. `tidemail send|draft create
   --forward cache:ID [--quote marker|text|none]` does the same on the command line. (#20)
+- Search operators: `subject:`, `from:`, `to:`, `cc:`, `body:`, `after:`/`before:`/`on:`
+  (a date or `7d`, `2w`, `3m`, `1y`), `has:attachment`, `is:unread`/`is:read`/
+  `is:starred`, `OR`, `-` to exclude, and quoted phrases that keep word order.
+  Plain words behave as before. The `tidemail messages search` command takes
+  the same operators.
 
 ### Fixed
 
