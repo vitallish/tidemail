@@ -137,10 +137,10 @@ func (c ComposeModel) attachPicked(msg filePickerDoneMsg) ComposeModel {
 	for _, p := range msg.paths {
 		af, err := c.attachPath(p)
 		if err != nil {
-			failed = append(failed, err.Error())
+			failed = append(failed, sanitizePluginLine(err.Error()))
 			continue
 		}
-		names = append(names, af.Name)
+		names = append(names, sanitizePluginLine(af.Name))
 	}
 	switch {
 	case len(failed) > 0 && len(names) == 0:

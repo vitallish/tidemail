@@ -87,7 +87,6 @@ Linux and macOS builds are available for Intel and ARM.
 | Nix | `nix run github:allisonhere/tidemail` |
 | FreeBSD | `pkg install tidemail` |
 | Everywhere else | Run the install command below |
-| Everywhere else | `curl -fsSL https://raw.githubusercontent.com/allisonhere/tidemail/main/install.sh \| sh` |
 
 On Linux or macOS (amd64 or arm64), run:
 
