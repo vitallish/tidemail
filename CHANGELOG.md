@@ -32,6 +32,10 @@ All notable changes to TideMail are documented in this file.
 - Compose underlines text that will be sent as a link in HTML mail. Suggested by
   [@assistcontrol](https://github.com/assistcontrol).
 - `o` on a line with more than one link lists them so you can choose.
+- `file_picker_cmd` in `[display]` runs your own file manager for `Alt+F` in
+  compose, e.g. `yazi --chooser-file={chooser}`. TideMail suspends while it
+  runs and attaches every path the picker writes to the `{chooser}` file. Unix
+  only; the built-in browser stays the default.
 
 ### Fixed
 
@@ -937,10 +941,6 @@ affects every version since v1.10.0.
   so terminals can open them with Ctrl+click. A label that wraps is linked on
   every line, and prose that only looks like a button is never linked.
   TideMail's own click handling is unchanged.
-- `file_picker_cmd` in `[display]` runs your own file manager for `Alt+F` in
-  compose, e.g. `yazi --chooser-file={chooser}`. TideMail suspends while it
-  runs and attaches every path the picker writes to the `{chooser}` file. Unix
-  only; the built-in browser stays the default.
 - Passwords, AI API keys, and OAuth refresh tokens are now actually saved to
   the macOS Keychain, via `security`, the same way Linux already uses
   `secret-tool`. Previously macOS had no working backend and every secret
