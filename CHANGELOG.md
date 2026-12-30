@@ -81,6 +81,11 @@ All notable changes to TideMail are documented in this file.
   URLs to the width of the text area instead of cutting them off at the edge, and
   scrolls through the wrapped text. Copying (`y`) still gives the original text,
   without added line breaks.
+- Search operators: `subject:`, `from:`, `to:`, `cc:`, `body:`, `after:`/`before:`/`on:`
+  (a date or `7d`, `2w`, `3m`, `1y`), `has:attachment`, `is:unread`/`is:read`/
+  `is:starred`, `OR`, `-` to exclude, and quoted phrases that keep word order.
+  Plain words behave as before. The `tidemail messages search` command takes
+  the same operators.
 
 ## v1.17.0
 
