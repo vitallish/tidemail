@@ -4,6 +4,16 @@ Please report bugs ;)
 
 All notable changes to TideMail are documented in this file.
 
+## Unreleased
+
+### Added
+
+- New `compose_table_style` in `[display]` (also **Settings → Editor → Table style**)
+  adds borders and cell padding to Markdown tables in sent mail as inline styles
+  that Gmail honours:
+  `none` (default, unchanged), `basic`, or `custom` with your own CSS in
+  `compose_table_css` (config file only). See "Tables in messages" in the guide.
+
 ## v1.17.0
 
 ### Security
