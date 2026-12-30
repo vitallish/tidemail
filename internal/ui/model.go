@@ -23,6 +23,7 @@ import (
 	"github.com/allisonhere/tidemail/internal/flash"
 	imapClient "github.com/allisonhere/tidemail/internal/imap"
 	"github.com/allisonhere/tidemail/internal/notify"
+	"github.com/allisonhere/tidemail/internal/smtp"
 	"github.com/allisonhere/tidemail/internal/update"
 	"github.com/allisonhere/tideui"
 )
@@ -636,6 +637,7 @@ func NewModel(database *db.DB, cfg config.Config, currentVersion string, preview
 	setEditorVimMode(cfg.Display.ComposeVim)
 	setEditorSearchRegex(cfg.Display.ComposeSearchRegex)
 	setEditorWordWrap(cfg.Display.ComposeWordWrap)
+	smtp.SetTableStyle(cfg.Display.ComposeTableStyle, cfg.Display.ComposeTableCSS)
 	// The dictionary takes too long to load before the first frame: Init loads
 	// it in the background (loadSpellCmd).
 	installEditorSpell(nil)
@@ -4267,6 +4269,7 @@ func (m Model) updateSettings(msg tea.Msg) (tea.Model, tea.Cmd) {
 			setEditorVimMode(m.cfg.Display.ComposeVim)
 			setEditorSearchRegex(m.cfg.Display.ComposeSearchRegex)
 			setEditorWordWrap(m.cfg.Display.ComposeWordWrap)
+			smtp.SetTableStyle(m.cfg.Display.ComposeTableStyle, m.cfg.Display.ComposeTableCSS)
 			setEditorSpell(m.cfg.Display.ComposeSpell, m.cfg.Display.ComposeSpellLang, loadSpellWords(m.db))
 			merged, _ := MergedThemeFromConfig(m.cfg)
 			m.confirmedThemeName = canonicalThemeName(m.cfg.Theme)
