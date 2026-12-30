@@ -3,6 +3,7 @@ package mailapp
 import (
 	"bytes"
 	"fmt"
+	"html"
 	"strings"
 
 	"github.com/allisonhere/tidemail/internal/config"
@@ -48,6 +49,30 @@ func PrepareCompose(account config.AccountConfig, draft db.Draft) (smtp.Outgoing
 	}
 	msg.Body, msg.HTMLBody, msg.InlineImages = body, html, images
 	return msg, nil
+}
+
+// ComposeHTML returns the HTML part that sending would produce for a draft body
+// and the account's signature, without validating recipients or sender. Sending
+// and the browser preview both come through composeBody, so they cannot differ.
+// Signature images are left as the file references them (embed_signature_images
+// is not applied): the preview has no cid: parts to resolve them against.
+func ComposeHTML(account config.AccountConfig, body string) (string, error) {
+	sigHTML, _, err := signatureHTMLFor(account, false)
+	if err != nil {
+		return "", err
+	}
+	_, html, err := composeBody(body, account.Signature, sigHTML)
+	return html, err
+}
+
+// ComposePlainPreview returns a page fragment showing the text a plain text
+// message would be sent with, wrapped and signed as sending does it.
+func ComposePlainPreview(account config.AccountConfig, body string) (string, error) {
+	text, _, err := composeBody(wrapPlain(body), account.Signature, "")
+	if err != nil {
+		return "", err
+	}
+	return `<pre style="white-space: pre-wrap">` + html.EscapeString(text) + "</pre>", nil
 }
 
 func composeBody(body, signature, signatureHTML string) (string, string, error) {
