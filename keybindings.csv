@@ -84,8 +84,8 @@ Summary,`,`,AI summary,main
 VisualSelect,v,v,visual select,content
 VisualLine,V,V,select message,content
 CopyText,"c,C",c,copy text,summary
-PasteText,ctrl+v,ctrl+v,paste text,compose
 SaveMD,"m,M",m,save as .md,summary
+PasteText,ctrl+v,ctrl+v,paste text (or an image that is alone on the clipboard),compose
 DiscardDraft,d,d,discard draft,compose
 ContentSearch,ctrl+f,ctrl+f,find in content,content
 ToggleQuote,z,z,toggle quoted text,content
