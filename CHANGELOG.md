@@ -56,6 +56,10 @@ All notable changes to TideMail are documented in this file.
   compose, e.g. `yazi --chooser-file={chooser}`. TideMail suspends while it
   runs and attaches every path the picker writes to the `{chooser}` file. Unix
   only; the built-in browser stays the default.
+- `attachment_open_cmd` in `[display]` opens attachments (`Alt+O`) with a program of your
+  choice instead of the system's default: a shell command line in which `{file}` stands
+  for the staged copy's path. The warnings for risky types and the refusal for encrypted
+  mail are unchanged.
 
 ### Fixed
 

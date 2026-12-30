@@ -10,6 +10,7 @@ import (
 	"bytes"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"slices"
@@ -304,6 +305,16 @@ func Sweep(maxAge time.Duration) {
 
 // ── Launching ─────────────────────────────────────────────────────────────────
 
+// Command is attachment_open_cmd from the configuration: a shell command line
+// run with sh -c in which {file} stands for the staged file's path (appended
+// when absent). Empty means the system's default application. It is only
+// reached after Assess and the confirmation for risky files.
+var Command string
+
+// startCommand starts a program without waiting for it. It is a variable so
+// tests do not start real programs.
+var startCommand = startDetached
+
 // Launcher opens a staged file with the system's default application. It is a
 // variable so tests do not start real programs.
 var Launcher = launch
@@ -311,6 +322,11 @@ var Launcher = launch
 func launch(path string) error {
 	if !filepath.IsAbs(path) {
 		return fmt.Errorf("refusing to open a relative path")
+	}
+	// A command the user configured takes the place of the default application,
+	// and of the check for a graphical session: it may be a terminal viewer.
+	if cmd := strings.TrimSpace(Command); cmd != "" {
+		return runCommand(cmd, path)
 	}
 	// Without a graphical session, xdg-open falls back to terminal programs that
 	// would take over the screen TideMail is drawing on.
@@ -332,4 +348,32 @@ func Open(name string, data []byte) (string, error) {
 		return path, err
 	}
 	return path, nil
+}
+
+// runCommand runs the configured command line for one staged file.
+func runCommand(cmd, path string) error {
+	if runtime.GOOS == "windows" {
+		return fmt.Errorf("attachment_open_cmd needs sh and is not supported on Windows; clear it to use the default application")
+	}
+	if !strings.Contains(cmd, "{file}") {
+		cmd += " {file}"
+	}
+	return startCommand("sh", "-c", strings.ReplaceAll(cmd, "{file}", shellQuote(path)))
+}
+
+// startDetached starts the program and reaps it in the background, so a
+// long-running viewer neither blocks TideMail nor is left as a zombie.
+func startDetached(name string, args ...string) error {
+	c := exec.Command(name, args...)
+	if err := c.Start(); err != nil {
+		return err
+	}
+	go func() { _ = c.Wait() }()
+	return nil
+}
+
+// shellQuote wraps s in single quotes for sh, so a file name with spaces or
+// metacharacters stays one argument.
+func shellQuote(s string) string {
+	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }
