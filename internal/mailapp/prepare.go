@@ -7,6 +7,7 @@ import (
 
 	"github.com/allisonhere/tidemail/internal/config"
 	"github.com/allisonhere/tidemail/internal/db"
+	"github.com/allisonhere/tidemail/internal/inlineimg"
 	"github.com/allisonhere/tidemail/internal/smtp"
 )
 
@@ -81,20 +82,27 @@ func Prepare(account config.AccountConfig, draft db.Draft, signature bool) (smtp
 	}
 	msg.Subject = draft.Subject
 	plain := sendsPlain(account, draft)
-	msg.Body = draft.BodyText
+	images := inlineimg.NewResolver(inlineimg.ModeSend, imageSources(draft.Attachments))
+	msg.Body = inlineimg.PlainText(draft.BodyText)
 	if plain {
-		msg.Body = wrapPlain(msg.Body)
+		msg.Body = wrapPlain(msg.Body) // its images stay ordinary attachments
 	} else {
-		msg.HTMLBody = smtp.MarkdownToHTML(draft.BodyText)
+		msg.HTMLBody = smtp.MarkdownToHTMLOpts(draft.BodyText, imageOption(images))
+		if err := imageError(images); err != nil {
+			return msg, err
+		}
+		msg.InlineImages = inlineParts(images)
 	}
 	msg.InReplyTo = draft.InReplyTo
 	msg.References = draft.References
 	if signature {
 		var sigHTML string
 		if !plain {
-			if sigHTML, msg.InlineImages, err = signatureHTMLFor(account, true); err != nil {
+			var sigImages []smtp.InlineImage
+			if sigHTML, sigImages, err = signatureHTMLFor(account, true); err != nil {
 				return msg, err
 			}
+			msg.InlineImages = append(msg.InlineImages, sigImages...)
 		}
 		if sig := strings.TrimSpace(account.Signature); sig != "" {
 			msg.Body = strings.TrimRight(msg.Body, "\n") + "\n\n-- \n" + sig + "\n"
@@ -107,6 +115,9 @@ func Prepare(account config.AccountConfig, draft db.Draft, signature bool) (smtp
 	for _, a := range draft.Attachments {
 		if strings.ContainsAny(a.Filename, "\r\n") {
 			return msg, fmt.Errorf("attachment filename cannot contain newlines")
+		}
+		if images.Used(a.Filename) {
+			continue // sent inline, inside the HTML part
 		}
 		msg.Attachments = append(msg.Attachments, smtp.Attachment{Name: a.Filename, Data: a.Data})
 	}
