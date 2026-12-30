@@ -32,6 +32,13 @@ All notable changes to TideMail are documented in this file.
 - Compose underlines text that will be sent as a link in HTML mail. Suggested by
   [@assistcontrol](https://github.com/assistcontrol).
 - `o` on a line with more than one link lists them so you can choose.
+- `F4` in compose (or **Preview draft in browser** in the command palette) opens the
+  HTML part of the draft in your browser exactly as it would be sent, before you
+  send it. Nothing is saved or sent, and recipients are not required. The page is
+  a static file; press `F4` again to refresh it. Optionally
+  (`compose_preview_server = true`, or **Settings → Editor → Live preview
+  server**) it is served from a loopback-only local server and updates as you
+  type, with no reload. See "Previewing a draft in the browser" in the guide.
 
 ### Fixed
 
@@ -937,13 +944,6 @@ affects every version since v1.10.0.
   so terminals can open them with Ctrl+click. A label that wraps is linked on
   every line, and prose that only looks like a button is never linked.
   TideMail's own click handling is unchanged.
-- `F4` in compose (or **Preview draft in browser** in the command palette) opens the
-  HTML part of the draft in your browser exactly as it would be sent, before you
-  send it. Nothing is saved or sent, and recipients are not required. The page is
-  a static file; press `F4` again to refresh it. Optionally
-  (`compose_preview_server = true`, or **Settings → Editor → Live preview
-  server**) it is served from a loopback-only local server and updates as you
-  type, with no reload. See "Previewing a draft in the browser" in the guide.
 - Passwords, AI API keys, and OAuth refresh tokens are now actually saved to
   the macOS Keychain, via `security`, the same way Linux already uses
   `secret-tool`. Previously macOS had no working backend and every secret

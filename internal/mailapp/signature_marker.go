@@ -3,6 +3,7 @@ package mailapp
 import (
 	"bytes"
 	"fmt"
+	"html"
 	"strings"
 
 	"github.com/allisonhere/tidemail/internal/config"
@@ -62,6 +63,16 @@ func ComposeHTML(account config.AccountConfig, body string) (string, error) {
 	}
 	_, html, err := composeBody(body, account.Signature, sigHTML)
 	return html, err
+}
+
+// ComposePlainPreview returns a page fragment showing the text a plain text
+// message would be sent with, wrapped and signed as sending does it.
+func ComposePlainPreview(account config.AccountConfig, body string) (string, error) {
+	text, _, err := composeBody(wrapPlain(body), account.Signature, "")
+	if err != nil {
+		return "", err
+	}
+	return `<pre style="white-space: pre-wrap">` + html.EscapeString(text) + "</pre>", nil
 }
 
 func composeBody(body, signature, signatureHTML string) (string, string, error) {

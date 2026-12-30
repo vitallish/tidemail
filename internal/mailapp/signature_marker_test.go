@@ -3,6 +3,7 @@ package mailapp
 import (
 	"context"
 	"errors"
+	"html"
 	"io"
 	"mime"
 	"mime/multipart"
@@ -284,5 +285,20 @@ func TestComposeHTMLMatchesPrepareCompose(t *testing.T) {
 	}
 	if _, err := ComposeHTML(a, "a\n\n⁂\n\nb\n\n⁂\n"); err == nil {
 		t.Fatal("two markers must be an error, as when sending")
+	}
+}
+
+// The preview of a plain text message shows the very text that is sent.
+func TestComposePlainPreviewMatchesPrepareCompose(t *testing.T) {
+	a := config.AccountConfig{User: "sender@example.com", Signature: "Alice <a@example.com>", MailFormat: config.MailFormatPlain}
+	body := strings.Repeat("a <b> & c ", 12) + "\n\n⁂\n"
+	sent, err := PrepareCompose(a, db.Draft{To: "reader@example.com", BodyText: body})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := ComposePlainPreview(a, body)
+	want := `<pre style="white-space: pre-wrap">` + html.EscapeString(sent.Body) + "</pre>"
+	if err != nil || got != want || sent.HTMLBody != "" {
+		t.Fatalf("ComposePlainPreview = %q (%v), want %q", got, err, want)
 	}
 }
