@@ -11,7 +11,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/allisonhere/tidemail/internal/config"
 	"github.com/allisonhere/tidemail/internal/db"
+	"github.com/allisonhere/tidemail/internal/mailapp"
 )
 
 // replyFixture caches one HTML message with a table and returns its cache ID.
@@ -273,5 +275,19 @@ func TestForwardCLINeedsMessagesReadForAgents(t *testing.T) {
 	code, out := runHeadless(t, "draft", "create", "--forward", id, "--to", "bob@example.com", "--body", "x", "--agent", "--json")
 	if code != 3 || !strings.Contains(out, "messages.read") {
 		t.Fatalf("agent without messages.read: code=%d %s", code, out)
+	}
+}
+
+// An account set to "match" forwards an HTML message as HTML, and --format wins.
+func TestForwardCLIFollowsTheAccountFormat(t *testing.T) {
+	d, a := db.Draft{}, config.AccountConfig{MailFormat: config.MailFormatMatch}
+	id := replyFixture(t)
+	got, _, failure := applyForward(d, a, config.Config{}, false, id, "marker", false, false)
+	if failure != nil || got.Format != mailapp.FormatHTML {
+		t.Errorf("format %q, failure %v", got.Format, failure)
+	}
+	d.Format = mailapp.FormatPlain
+	if got, _, _ = applyForward(d, a, config.Config{}, false, id, "marker", false, false); got.Format != mailapp.FormatPlain {
+		t.Errorf("--format plain became %q", got.Format)
 	}
 }
