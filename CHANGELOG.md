@@ -47,6 +47,14 @@ All notable changes to TideMail are documented in this file.
   removed. The plain-text part shows `[image: alt]` instead of the reference. File paths are
   not supported; remote `https://` images are left as links, and `data:` images are converted.
   The browser preview (`F4`) shows the same processed images and now also loads remote images.
+- Reply quote marker (optional, **Settings → Editor → Reply quote marker** or
+  `compose_reply_marker = true`): a new reply holds a `⁅ quoted message ⁆` line
+  that becomes the original, with its tables, lists and links, when previewed or
+  sent (plus a `> ` text copy). Move or delete the line to reply above, below or
+  inline, or send no quote. `F3` views or copies the original; `e` there expands it
+  into editable Markdown. `tidemail draft create|send --in-reply-to cache:ID --quote
+  marker|text|none` builds the same reply from the command line (`--in-reply-to` alone only
+  threads, as before; `--quote` also fills in the subject, recipient and quote).
 
 ### Fixed
 
@@ -65,6 +73,10 @@ All notable changes to TideMail are documented in this file.
 - Retention works on mail servers that reject date searches, such as Seznam's.
   TideMail now reads the messages' dates and compares them itself there, instead
   of failing with "Bad token (expecting date specification)".
+- The read-only view of the quoted message (`F3` in a reply) wraps long lines and
+  URLs to the width of the text area instead of cutting them off at the edge, and
+  scrolls through the wrapped text. Copying (`y`) still gives the original text,
+  without added line breaks.
 
 ## v1.16.0
 
@@ -913,10 +925,6 @@ affects every version since v1.10.0.
 - Deleting a message that another TideMail instance (or a sync) had already
   removed from the local cache no longer reports a failed cache update. The
   server delete succeeded, so there is nothing left to do.
-- The read-only view of the quoted message (`F3` in a reply) wraps long lines and
-  URLs to the width of the text area instead of cutting them off at the edge, and
-  scrolls through the wrapped text. Copying (`y`) still gives the original text,
-  without added line breaks.
 
 ## v1.10.1
 
@@ -956,29 +964,6 @@ affects every version since v1.10.0.
   so terminals can open them with Ctrl+click. A label that wraps is linked on
   every line, and prose that only looks like a button is never linked.
   TideMail's own click handling is unchanged.
-- Reply quote marker (optional, **Settings → Editor → Reply quote marker** or
-  `compose_reply_marker = true`): a new reply holds a `⁅ quoted message ⁆` line
-  that becomes the original, with its tables, lists and links, when previewed or
-  sent (plus a `> ` text copy). Move or delete the line to reply above, below or
-  inline, or send no quote. `F3` views or copies the original; `e` there expands it
-  into editable Markdown. `tidemail draft create|send --in-reply-to cache:ID --quote
-  marker|text|none` builds the same reply from the command line (`--in-reply-to` alone only
-  threads, as before; `--quote` also fills in the subject, recipient and quote).
-- Inline images in composed mail. Attach an image, then write `![alt](name.png)` with its file
-  name: it is sent inside the message body (a `multipart/related` part with a `Content-ID`)
-  instead of as an attachment, shown at most 600 pixels wide and embedded at twice that for
-  sharp screens, never enlarged. `![alt](name.png){width=300}` or `{width=50%}` sets a size.
-  JPEGs are re-encoded with their rotation applied and all metadata, including GPS position,
-  removed. The plain-text part shows `[image: alt]` instead of the reference. File paths are
-  not supported; remote `https://` images are left as links, and `data:` images are converted.
-  The browser preview (`F4`) shows the same processed images and now also loads remote images.
-- `F4` in compose (or **Preview draft in browser** in the command palette) opens the
-  HTML part of the draft in your browser exactly as it would be sent, before you
-  send it. Nothing is saved or sent, and recipients are not required. The page is
-  a static file; press `F4` again to refresh it. Optionally
-  (`compose_preview_server = true`, or **Settings → Editor → Live preview
-  server**) it is served from a loopback-only local server and updates as you
-  type, with no reload. See "Previewing a draft in the browser" in the guide.
 - Passwords, AI API keys, and OAuth refresh tokens are now actually saved to
   the macOS Keychain, via `security`, the same way Linux already uses
   `secret-tool`. Previously macOS had no working backend and every secret

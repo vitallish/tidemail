@@ -144,7 +144,7 @@ func mailResult(out, errOut io.Writer, j bool, data any, code int, id, message s
 func runComposeCLI(draftOnly bool, args []string, in io.Reader, out, errOut io.Writer) int {
 	fs := flag.NewFlagSet("send", flag.ContinueOnError)
 	fs.SetOutput(errOut)
-	var account, to, cc, bcc, subject, body, file, markdown, templateName, replyTo, quoteMode string
+	var account, to, cc, bcc, subject, body, file, markdown, templateName, replyTo, quoteMode, format string
 	var attachments []string
 	var yes, now, j, dry, preview, noSignature, signature, agent, interactive, noInteractive bool
 	fs.StringVar(&account, "account", "", "stable account ID or unambiguous name")
@@ -158,6 +158,7 @@ func runComposeCLI(draftOnly bool, args []string, in io.Reader, out, errOut io.W
 	fs.StringVar(&markdown, "markdown", "", "Markdown body file")
 	fs.StringVar(&templateName, "template", "", "fill the body from a template (see: tidemail templates list)")
 	fs.StringVar(&replyTo, "in-reply-to", "", "thread as a reply to a cached message, for example cache:123 (see messages list)")
+	fs.StringVar(&format, "format", "", "html or plain (default: the account's format)")
 	fs.StringVar(&quoteMode, "quote", "", "with --in-reply-to, also set Re: subject, recipient and quote: marker (the original's HTML at the ⁑ line), text (editable Markdown quote) or none")
 	fs.Var(stringList(&attachments), "attach", "attachment path, repeatable")
 	fs.BoolVar(&signature, "signature", true, "append configured signature")
@@ -275,11 +276,16 @@ func runComposeCLI(draftOnly bool, args []string, in io.Reader, out, errOut io.W
 		}
 		var code int
 		var id, msg string
-		if inReplyTo, references, code, id, msg = replyHeaders(replyTo); code != 0 {
+		var original db.Message
+		if original, references, code, id, msg = replyHeaders(replyTo); code != 0 {
 			return fail(code, id, msg)
 		}
+		inReplyTo = original.MessageID
+		if format == "" && a.MailFormat == config.MailFormatMatch {
+			format = mailapp.FormatFor(a, &original)
+		}
 	}
-	d := db.Draft{To: to, CC: cc, BCC: bcc, Subject: subject, BodyText: body, InReplyTo: inReplyTo, References: references}
+	d := db.Draft{To: to, CC: cc, BCC: bcc, Subject: subject, BodyText: body, InReplyTo: inReplyTo, References: references, Format: format}
 	var quoteOpts []mailapp.ComposeOption
 	if quoteMode != "" && replyTo == "" {
 		return fail(2, "invalid_arguments", "--quote needs --in-reply-to")

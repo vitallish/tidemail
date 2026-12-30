@@ -1366,7 +1366,8 @@ line shown as `⁅ quoted message ⁆` (the character `⁑`, like the `⁂` sign
 marker) in place of the pasted quote. When the message is previewed or sent, that
 line becomes `On <date>, <sender> wrote:` followed by the original message
 in a quote block that keeps its structure (tables, lists, links, emphasis), with a
-`> ` quoted copy in the plain-text part. Because it is a line like any other you
+`> ` quoted copy in the plain-text part. A message set to
+plain text (`Alt+T`) carries that quoted copy only. Because it is a line like any other you
 can move it: put your answer above it, below it, or between its parts, or delete the
 line to send no quote at all. Scripts, styles, forms, frames, `http` and inline
 images, and tracking pixels are removed from the quote; `https` images stay, as in

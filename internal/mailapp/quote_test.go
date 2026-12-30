@@ -157,3 +157,20 @@ func TestComposeHTMLPreviewResolvesTheQuoteToo(t *testing.T) {
 		t.Error("a preview with a marker and no reply context must say so")
 	}
 }
+
+// A plain text reply quotes the original as text, in the message and in its preview.
+func TestQuoteMarkerInAPlainTextReply(t *testing.T) {
+	quote := WithQuote("<orig@x>", lookupOf(originalWithTable()))
+	d := db.Draft{To: "ann@example.com", InReplyTo: "<orig@x>", Format: FormatPlain, BodyText: "Thanks\n\n⁂\n\n⁑\n"}
+	msg, err := PrepareCompose(quoteAccount, d, quote)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if msg.HTMLBody != "" || !strings.Contains(msg.Body, "> Pens | 3") || !strings.Contains(msg.Body, "-- \nMe") {
+		t.Errorf("HTML %q, text %q", msg.HTMLBody, msg.Body)
+	}
+	preview, err := ComposePlainPreview(quoteAccount, d.BodyText, quote)
+	if err != nil || !strings.Contains(preview, "&gt; Pens | 3") {
+		t.Errorf("preview %q (%v)", preview, err)
+	}
+}
