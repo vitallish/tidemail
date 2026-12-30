@@ -52,6 +52,10 @@ All notable changes to TideMail are documented in this file.
   `tidemail messages unpack-tnef --all`, which rewrites the cached copies.
   A `winmail.dat` that cannot be fully decoded stays listed next to whatever
   could be taken out of it.
+- `file_picker_cmd` in `[display]` runs your own file manager for `Alt+F` in
+  compose, e.g. `yazi --chooser-file={chooser}`. TideMail suspends while it
+  runs and attaches every path the picker writes to the `{chooser}` file. Unix
+  only; the built-in browser stays the default.
 
 ### Fixed
 
