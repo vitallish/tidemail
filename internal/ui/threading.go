@@ -4,9 +4,11 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/allisonhere/tidemail/internal/conversation"
 	"github.com/allisonhere/tidemail/internal/db"
+	"github.com/allisonhere/tidemail/internal/searchquery"
 	tea "github.com/charmbracelet/bubbletea"
 )
 
@@ -114,7 +116,30 @@ func (m *Model) rebuildMessageThreads() {
 		threads[i] = ranked[i].thread
 	}
 	m.messageThreads = threads
+	if m.toggledMessages == nil && !m.cfg.Display.ConversationsOpen && m.searchActive() && searchIsRelated(m.searchQuery) {
+		// A conversation search exists to show the conversation: open it. Once the
+		// user collapses a thread the map is no longer nil, so that sticks.
+		m.toggledMessages = make(map[int64]bool)
+		for _, t := range threads {
+			if t.Count < 2 {
+				continue
+			}
+			for _, msg := range t.Messages {
+				m.toggledMessages[msg.ID] = true
+			}
+		}
+	}
 	m.rebuildMessageRows()
+}
+
+// searchIsRelated reports whether query asks for a message's conversation.
+func searchIsRelated(query string) bool {
+	for _, t := range searchquery.Parse(query, time.Now()).Terms() {
+		if t.Field == searchquery.Related && !t.Negate {
+			return true
+		}
+	}
+	return false
 }
 
 // threadExpanded reports whether a conversation shows its children. They start

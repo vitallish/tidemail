@@ -123,6 +123,10 @@ All notable changes to TideMail are documented in this file.
 - `tidemail messages search QUERY --server [--account ID]` runs the same server
   search from the command line, then answers from the cache. Agents need the
   `messages.search_server` capability.
+- `L` on a message shows its whole conversation from every folder of the account,
+  found by reply headers (`related:<id>`, also `tidemail messages search
+  "related:cache:123" [--server]`); `Ctrl+G` also fetches conversation messages the
+  cache lacks. The conversation opens out instead of showing one collapsed row.
 
 ### Fixed
 
