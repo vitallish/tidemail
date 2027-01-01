@@ -855,11 +855,10 @@ func (c ComposeModel) vimBodyOwnsKey(km tea.KeyMsg) bool {
 	return (s == "ctrl+d" || s == "ctrl+r") && c.vimBodyKeys()
 }
 
-// isSendKey reports whether km sends the message: ctrl+s always, ctrl+d
-// except in the vim body.
-func (c ComposeModel) isSendKey(km tea.KeyMsg) bool {
-	s := km.String()
-	return s == "ctrl+s" || (s == "ctrl+d" && !c.vimBodyKeys())
+// isSendKey reports whether km sends the message. In the vim body ctrl+d
+// belongs to the editor.
+func (c ComposeModel) isSendKey(km tea.KeyMsg, keys KeyMap) bool {
+	return keyMatches(km, keys.ComposeSend) && !c.vimBodyOwnsKey(km)
 }
 
 func (c ComposeModel) Update(msg tea.Msg, keys KeyMap) (ComposeModel, tea.Cmd, bool) {
@@ -920,24 +919,24 @@ func (c ComposeModel) Update(msg tea.Msg, keys KeyMap) (ComposeModel, tea.Cmd, b
 
 	// File picker mode
 	if c.picker.active {
-		return c.updatePicker(km, keys)
+		return c.updatePicker(km, DefaultKeys)
 	}
 	if c.senderPickerOpen {
-		return c.updateSenderPicker(km, keys)
+		return c.updateSenderPicker(km, DefaultKeys)
 	}
 	if c.spellOpen {
-		return c.updateSpell(km, keys)
+		return c.updateSpell(km, DefaultKeys)
 	}
 	if c.quoteOpen {
 		return c.updateQuoteView(km, keys)
 	}
 	if c.tmplOpen {
-		return c.updateTemplates(km, keys)
+		return c.updateTemplates(km, DefaultKeys)
 	}
 
 	// While the editor's search bar owns input, Esc and Tab belong to it rather
 	// than the compose form. Explicit send shortcuts remain available.
-	if c.focusedField == composeFieldBody && c.bodyInput.ed.SearchActive() && !c.isSendKey(km) {
+	if c.focusedField == composeFieldBody && c.bodyInput.ed.SearchActive() && !c.isSendKey(km, keys) {
 		var cmd tea.Cmd
 		c.bodyInput, cmd = c.bodyInput.Update(msg)
 		return c, cmd, false
@@ -971,7 +970,7 @@ func (c ComposeModel) Update(msg tea.Msg, keys KeyMap) (ComposeModel, tea.Cmd, b
 		}
 		return c, nil, true
 
-	case c.isSendKey(km):
+	case c.isSendKey(km, keys):
 		return c.send()
 
 	case keyMatches(km, keys.PreviewDraft):
@@ -1027,7 +1026,7 @@ func (c ComposeModel) Update(msg tea.Msg, keys KeyMap) (ComposeModel, tea.Cmd, b
 		c.advanceField(-1)
 		return c, nil, false
 
-	case c.focusedField == composeFieldFrom && (keyMatches(km, keys.Confirm) || keyMatches(km, keys.Space)):
+	case c.focusedField == composeFieldFrom && (keyMatches(km, keys.Confirm) || keyMatches(km, DefaultKeys.Space)):
 		c.openSenderPicker()
 		return c, nil, false
 

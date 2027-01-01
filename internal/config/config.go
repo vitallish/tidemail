@@ -47,6 +47,12 @@ type Config struct {
 	// Plugins holds per-plugin user settings for the experimental plugin
 	// system, keyed by plugin ID. A missing entry means every setting is off.
 	Plugins PluginSettingsMap `toml:"plugins,omitempty"`
+
+	// Keymap names the set of keys to start from, such as "vim". Empty is the
+	// standard one.
+	Keymap string `toml:"keymap,omitempty"`
+	// Keys holds the shortcuts the user changed; the rest follow the keymap.
+	Keys KeyOverrides `toml:"keys,omitempty"`
 }
 
 // ContactsConfig chooses where recipient lookups beyond TideMail's own contacts

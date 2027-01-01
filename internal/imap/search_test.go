@@ -126,7 +126,7 @@ func checkSearchCases(t *testing.T, c *Client, mailbox string) {
 			t.Errorf("%q: nothing to search on the server", tc.query)
 			continue
 		}
-		got, err := searchUIDs(c, mailbox, crit)
+		got, err := searchUIDList(c, mailbox, crit)
 		if err != nil {
 			t.Errorf("%q: %v", tc.query, err)
 			continue
@@ -157,7 +157,7 @@ func TestSearchCriteriaReportsWhatItLeftOut(t *testing.T) {
 
 // searchUIDs is the UIDs a criteria matches, ascending, through the call the
 // server search uses.
-func searchUIDs(c *Client, mailbox string, crit *imap.SearchCriteria) ([]uint32, error) {
+func searchUIDList(c *Client, mailbox string, crit *imap.SearchCriteria) ([]uint32, error) {
 	msgs, _, err := c.SearchCriteriaWithValidity(context.Background(), mailbox, crit, 100, nil)
 	if err != nil {
 		return nil, err

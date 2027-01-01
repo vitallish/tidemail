@@ -115,11 +115,17 @@ func (m Model) mainCommandItems() []commandItem {
 		{id: "related", label: "Show related messages (whole conversation, all folders)", enabled: m.commandMessage() != nil},
 		{id: "sync", label: "Sync current mailbox", enabled: hasMailbox},
 		{id: "sync-all", label: "Sync all mailboxes", enabled: len(m.mailboxes) > 0},
+		{id: "background-sync", label: "Start or stop background sync of selected folder", enabled: hasMailbox},
 		{id: "accounts", label: "Manage accounts", enabled: true},
 		{id: "filters", label: "Manage filters (AI rules)", enabled: true},
 		{id: "clear-search-history", label: "Clear search history", enabled: m.db != nil},
 		{id: "settings", label: "Open settings", enabled: true},
+		{id: "shortcuts", label: "Change keyboard shortcuts", enabled: true},
+		{id: "keyboard-settings", label: "Keyboard settings (keymap, Vim style)", enabled: true},
 		{id: "support", label: "Support Tidemail", enabled: true},
+	}
+	for _, jump := range jumpTitles {
+		items = append(items, commandItem{id: jump.id, label: jump.title, enabled: true})
 	}
 	if m.serverSearchAvailable() && m.serverSearchCancel == nil {
 		items = append(items, commandItem{id: "search-servers", label: "Search mail servers for the current query", enabled: true})
@@ -242,6 +248,9 @@ func (m Model) executeCommand(id string) (tea.Model, tea.Cmd) {
 		}
 		return m, nil
 	}
+	if isJump(id) {
+		return m.jump(id)
+	}
 	switch id {
 	case "email-layout":
 		m.cfg.Display.HTMLLayout = !m.cfg.Display.HTMLLayout
@@ -271,6 +280,9 @@ func (m Model) executeCommand(id string) (tea.Model, tea.Cmd) {
 	case "unified-folder":
 		m.focused = paneAccounts
 		return m.toggleUnifiedSelectedFolder()
+	case "background-sync":
+		m.focused = paneAccounts
+		return m.toggleBackgroundSyncSelectedFolder()
 	case "show-hidden-folders":
 		return m.toggleShowHiddenFolders()
 	case "new-folder":
@@ -377,13 +389,20 @@ func (m Model) executeCommand(id string) (tea.Model, tea.Cmd) {
 		m.filterManager = m.newFilterManager()
 		m.overlay = overlayFilterManager
 		return m, nil
-	case "settings":
+	case "settings", "keyboard-settings":
 		cmd := m.rescanCustomThemes()
 		m.settings = m.newSettingsPanel()
 		m.settings.pluginsAvailable = m.pluginsVisible()
 		m.loadSettingsFilters()
+		if id == "keyboard-settings" {
+			m.settings.setActiveSection(ssKeyboard)
+			m.settings.setFocusedPane(settingsPaneDetail)
+			m.settings.setFocusedField(sfKeymap)
+		}
 		m.overlay = overlaySettings
 		return m, cmd
+	case "shortcuts":
+		return m.openShortcuts(overlayNone, m.cfg.Keymap)
 	case "support":
 		if !showSupportPage {
 			return m, m.openBrowserCmd(sponsorOnceURL)
@@ -426,22 +445,22 @@ func (m Model) executeCommand(id string) (tea.Model, tea.Cmd) {
 	case "snooze", "snooze-unsnooze", "snooze-why":
 		return m.executeSnoozeCommand(id)
 	case "compose-send":
-		return m.handleCompose(tea.KeyMsg{Type: tea.KeyCtrlS})
+		return m.handleComposeWith(tea.KeyMsg{Type: tea.KeyCtrlS}, DefaultKeys)
 	case "compose-schedule":
 		m.openScheduleSend()
 		return m, nil
 	case "compose-spell":
-		return m.handleCompose(tea.KeyMsg{Type: tea.KeyF7})
+		return m.handleComposeWith(tea.KeyMsg{Type: tea.KeyF7}, DefaultKeys)
 	case "compose-format":
-		return m.handleCompose(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("t"), Alt: true})
+		return m.handleComposeWith(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("t"), Alt: true}, DefaultKeys)
 	case "compose-pgp-sign":
-		return m.handleCompose(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("s"), Alt: true})
+		return m.handleComposeWith(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("s"), Alt: true}, DefaultKeys)
 	case "compose-pgp-encrypt":
-		return m.handleCompose(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("e"), Alt: true})
+		return m.handleComposeWith(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("e"), Alt: true}, DefaultKeys)
 	case "compose-grammar":
-		return m.handleCompose(tea.KeyMsg{Type: tea.KeyCtrlG})
+		return m.handleComposeWith(tea.KeyMsg{Type: tea.KeyCtrlG}, DefaultKeys)
 	case "compose-template":
-		return m.handleCompose(tea.KeyMsg{Type: tea.KeyF6})
+		return m.handleComposeWith(tea.KeyMsg{Type: tea.KeyF6}, DefaultKeys)
 	case "compose-preview":
 		var cmd tea.Cmd
 		m.compose, cmd = m.compose.previewDraft()
@@ -458,19 +477,19 @@ func (m Model) executeCommand(id string) (tea.Model, tea.Cmd) {
 		m.compose = m.compose.toggleQuoteImages()
 		return m, nil
 	case "compose-attach":
-		return m.handleCompose(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("f"), Alt: true})
+		return m.handleComposeWith(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("f"), Alt: true}, DefaultKeys)
 	case "compose-remove-attach":
-		return m.handleCompose(tea.KeyMsg{Type: tea.KeyCtrlR})
+		return m.handleComposeWith(tea.KeyMsg{Type: tea.KeyCtrlR}, DefaultKeys)
 	case "compose-cycle-sender":
-		return m.handleCompose(tea.KeyMsg{Type: tea.KeyCtrlU})
+		return m.handleComposeWith(tea.KeyMsg{Type: tea.KeyCtrlU}, DefaultKeys)
 	case "compose-close":
-		return m.handleCompose(tea.KeyMsg{Type: tea.KeyEsc})
+		return m.handleComposeWith(tea.KeyMsg{Type: tea.KeyEsc}, DefaultKeys)
 	case "summary-copy":
-		return m.handleSummaryKey(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'C'}})
+		return m.handleSummaryKeyWith(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'C'}}, DefaultKeys)
 	case "summary-save":
-		return m.handleSummaryKey(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'M'}})
+		return m.handleSummaryKeyWith(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'M'}}, DefaultKeys)
 	case "summary-close":
-		return m.handleSummaryKey(tea.KeyMsg{Type: tea.KeyEsc})
+		return m.handleSummaryKeyWith(tea.KeyMsg{Type: tea.KeyEsc}, DefaultKeys)
 	case "save-attach-save":
 		return m.saveToPickerFolder()
 	case "save-attach-up":

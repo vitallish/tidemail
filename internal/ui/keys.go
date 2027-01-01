@@ -54,6 +54,17 @@ type KeyMap struct {
 	GoFolder        key.Binding
 	Command         key.Binding
 
+	// Jumps (jumps.go). Those without a default key are for the user to set.
+	GoTop      key.Binding
+	GoBottom   key.Binding
+	GoFolders  key.Binding
+	GoMessages key.Binding
+	GoReader   key.Binding
+	GoInbox    key.Binding
+	GoUnified  key.Binding
+	GoWaiting  key.Binding
+	GoTrash    key.Binding
+
 	AccountManager key.Binding
 	ContactManager key.Binding
 	ThemePicker    key.Binding
@@ -103,6 +114,7 @@ type KeyMap struct {
 	MaximizeReader   key.Binding
 
 	MaximizeCompose   key.Binding
+	ComposeSend       key.Binding
 	AttachFile        key.Binding
 	RemoveAttach      key.Binding
 	CycleSender       key.Binding
@@ -179,6 +191,16 @@ var DefaultKeys = KeyMap{
 	GoFolder:      key.NewBinding(key.WithKeys("G"), key.WithHelp("G", "go to folder")),
 	Command:       key.NewBinding(key.WithKeys(":", "ctrl+p"), key.WithHelp(":/ctrl+p", "command")),
 
+	GoTop:      key.NewBinding(key.WithKeys("home"), key.WithHelp("home", "go to the top")),
+	GoBottom:   key.NewBinding(key.WithKeys("end"), key.WithHelp("end", "go to the bottom")),
+	GoFolders:  newBinding(nil, "go to the folder list"),
+	GoMessages: newBinding(nil, "go to the message list"),
+	GoReader:   newBinding(nil, "go to the open message"),
+	GoInbox:    newBinding(nil, "go to Inbox"),
+	GoUnified:  newBinding(nil, "go to Unified Inbox"),
+	GoWaiting:  newBinding(nil, "go to Waiting on Them"),
+	GoTrash:    newBinding(nil, "go to Trash"),
+
 	AccountManager: key.NewBinding(key.WithKeys("M"), key.WithHelp("M", "accounts")),
 	ContactManager: key.NewBinding(key.WithKeys("C"), key.WithHelp("C", "contacts")),
 	ThemePicker:    key.NewBinding(key.WithKeys("T"), key.WithHelp("T", "theme picker")),
@@ -228,6 +250,7 @@ var DefaultKeys = KeyMap{
 	MaximizeReader:   key.NewBinding(key.WithKeys("alt+m"), key.WithHelp("alt+m", "full-screen reading")),
 
 	MaximizeCompose: key.NewBinding(key.WithKeys("alt+m"), key.WithHelp("alt+m", "maximize/restore compose")),
+	ComposeSend:     key.NewBinding(key.WithKeys("ctrl+s", "ctrl+d"), key.WithHelp("ctrl+s/ctrl+d", "send message")),
 	AttachFile:      key.NewBinding(key.WithKeys("alt+f"), key.WithHelp("alt+f", "attach file")),
 
 	GrammarCheck:      key.NewBinding(key.WithKeys("ctrl+g"), key.WithHelp("ctrl+g", "fix grammar")),

@@ -58,12 +58,12 @@ tag=${tag##*/}
 base=https://github.com/allisonhere/tidemail/releases/download/$tag
 curl -fsSL --remote-name-all "$base/install.sh" "$base/SHA256SUMS" "$base/SHA256SUMS.sig"
 curl -fsSL -o allowed_signers https://mylivelab.com/tide/tidemail/help/release-signers
-ssh-keygen -Y verify -f allowed_signers -I tidemail -n "tidemail-release-$tag" -s SHA256SUMS.sig < SHA256SUMS
-sha256sum --check --ignore-missing SHA256SUMS
-sh install.sh
+ssh-keygen -Y verify -f allowed_signers -I tidemail -n "tidemail-release-$tag" -s SHA256SUMS.sig < SHA256SUMS &&
+  sha256sum --check --ignore-missing SHA256SUMS &&
+  sh install.sh
 ```
 
-Both checks must print `Good` or `OK`; if either fails, stop and
+The installer runs only if both checks print `Good` or `OK`; if either fails,
 [report it](https://github.com/allisonhere/tidemail/security). On macOS, use
 `shasum -a 256 --check --ignore-missing SHA256SUMS`. The key's fingerprint is
 `SHA256:gcl2YZX/EpiEhy2jbpHiRsWDtbrSFa+7Gp6Dh8oMGhY`; `ssh-keygen -lf allowed_signers`
@@ -282,6 +282,8 @@ When a reply is sent, TideMail marks the original as answered on the server,
 in every folder it is in, so other mail clients see it too, and messages you
 answered from another client show it here after the next sync. An unread
 message keeps its unread marker even if it has been answered.
+The highlighted row keeps its own marker: unread, read, answered, or `✓` when
+selected. On a terminal without color, `→` after the marker shows the cursor.
 
 In the message list, press `Space` to select several messages. You can then
 archive them with `a`, delete them with `d`, move them with `m`, or mark them as
@@ -895,6 +897,15 @@ deleting, and moving messages still work. In the left pane:
   Inbox, so an account with an included folder also checks for new mail every
   5 minutes. This is useful on WEB.DE, GMX and Mail.com, which put mail from
   senders not in your address book into a separate `Unbekannt` folder.
+- "Sync in background" (right-click a folder, or the command palette) keeps a
+  folder current without adding it to the Unified Inbox: useful for mailing lists
+  or a shared folder you only look at now and then. It syncs when the Inbox does,
+  or every 5 minutes on push accounts, and is marked `(synced)` in the sidebar.
+  Its mail stays out of the Unified Inbox and Needs You, and new mail there sends
+  no desktop notification. Hiding the folder does not stop it; "Stop background
+  sync" does. The setting is local to TideMail, and accounts that sync only when
+  asked (`sync_minutes = -1`) ignore it. Each folder adds a sync every time the
+  account checks for mail, so turn it on only where you need it.
 - `Shift+K` / `Shift+J` walk the selected folder up or down the tree one row at a
   time, and it is shown indented while it is inside a parent. Passing a sibling
   just reorders it (the order is local to TideMail, and the move picker, `m`,
@@ -918,7 +929,8 @@ deleting, and moving messages still work. In the left pane:
 
 The command palette has matching entries: New folder, Rename selected folder,
 Delete selected folder, Hide or unhide selected folder, Include or remove
-selected folder in Unified Inbox, and Show hidden folders.
+selected folder in Unified Inbox, Start or stop background sync of selected
+folder, and Show hidden folders.
 
 #### Emptying Trash and Junk
 
@@ -1361,7 +1373,8 @@ Trash, TideMail moves the old copy to Trash and erases it there at once, leaving
 - **Turn it off** with **Settings → Editor → Sync drafts to the server** (`sync_drafts = false`).
   Drafts then stay on this computer, as in earlier versions.
 - **PGP drafts are never uploaded.** A draft set to sign or encrypt keeps its plain text on this
-  computer only.
+  computer only. A copy uploaded before you turned that on stays on the server until you send or
+  delete the draft, so turn on signing or encryption before you write.
 - **Offline or failed uploads retry.** The draft stays marked as changed, and TideMail tries again
   the next time that Drafts folder syncs. Drafts written with `tidemail draft create` upload the
   same way. Only drafts edited in the last 14 days are swept up; older ones stay local until you
@@ -2538,6 +2551,8 @@ plugin, see [`plugins.md`](plugins.md) and the Plugin API v1 docs in
 | `:` or `Ctrl+P` | Open the command palette. In a Vim compose body, `:` belongs to the editor, so use `Ctrl+P` for the palette. |
 | `m` | Move selected message(s) to folder/label (press `/` in the picker to fuzzy-filter every folder) |
 | `G` | Go to folder: fuzzy-filter all folders and the views above them (Unified Inbox, Needs You, Waiting on Them, Snoozed) and jump to one |
+| `Home` / `End` | First or last row of the focused pane; in the reader, the start or end of the message. `End` on the last message loads older mail. |
+| `g` | Group replies into conversations, or show single messages |
 | `c` | Compose (autosaves to Drafts as you type) |
 | `C` | Contacts manager |
 | `c` in Contacts | Compose to selected contact(s) |
@@ -2619,9 +2634,82 @@ plugin, see [`plugins.md`](plugins.md) and the Plugin API v1 docs in
 | `Alt+S` / `Alt+E` in compose | Sign / encrypt the message with PGP (needs a PGP plugin); `F8` / `F9` also work if your terminal or desktop doesn't claim them |
 | Standard compose editor | Selection, system clipboard, undo/redo, word movement, and Home/End |
 | Spell check in compose | Off by default. Turn on **Settings → Editor → Spell check in compose (F7)** to underline misspelled words in the body as you type (the word you are still typing is left alone until you move on). Press `F7` to step through them: `Enter` replaces with the highlighted suggestion (or press `1`–`5`), `←`/`→` choose another, `s` skips, `i` ignores the word until you restart, `a` adds it to your personal dictionary (kept in TideMail's database), and `Esc` closes. To see, add, or remove those words later, open **Settings → Editor → Personal dictionary** (`a` adds, `d` removes, `Esc` goes back); changes apply right away. The language is **Settings → Editor → Spell check language**: English (US and GB spellings), Español or Français. French accepts elided forms such as `l'ami`, `qu'il` and `jusqu'à` when the word after the apostrophe is right, and corrects a typo in it while keeping the prefix. It works offline and never sends text anywhere. It ignores URLs, email addresses, numbers, ALL-CAPS words and quoted or forwarded text, and it accepts the names, addresses and domains of people in your mail, so correspondents are not flagged. Suggestions put the likeliest fix first: swapped or doubled letters, neighbouring-key slips and sound-alikes are weighed, favouring everyday words. `Ctrl+G` still runs the AI grammar check |
-| Vim keys in compose | Enable in Settings → Editor. `:w`/`:wq` send; `:q` or double `Esc` cancels |
+| Vim keys in compose | Enable in Settings → Keyboard. `:w`/`:wq` send; `:q` or double `Esc` cancels |
 | `?` | Help. `/` searches shortcuts by meaning: plain words, word order, synonyms and small typing errors are fine. `g` switches to guides. |
 | `q` | Quit |
+
+### Changing shortcuts
+
+Open **Settings → Keyboard → Change shortcuts**, or pick **Change keyboard
+shortcuts** in the command palette.
+
+Press any shortcut to find it, or use `↑` and `↓`. `Enter` then waits for the new
+key: press it the way you want to use it. If nothing happens, your terminal or
+window manager is keeping that key, so it can't work in TideMail either. When
+another shortcut already has the key, you can swap the two or take it. `/` searches
+by name, `Backspace` undoes or goes back to the default, `Ctrl+S` saves, and `Esc`
+finishes, asking first if something isn't saved. `?` lists the rest: a second key for one shortcut, removing a key,
+and restoring your last save or the defaults. Saved changes work at once, and the
+hints, help and command palette follow them.
+
+In a window at least 108 columns wide and 26 rows high, a keyboard shows which keys
+are in use, free, or can't be used where that shortcut works. It is a US layout. Hold
+Shift, Ctrl or Alt to see their keys; in terminals that don't report those keys on
+their own, `Space` flips through them.
+
+The **Jumps** go straight to the folder list, message list or open message, and to
+Inbox, Unified Inbox, Waiting on Them or Trash. They have no key until you give them
+one, and they are always in the command palette. Inbox and Trash are those of the
+account you're in; from Unified Inbox and the other views above the accounts, those
+of your default account.
+
+A shortcut can also be **two keys in a row**, such as `g` then `i`: press `?` in the
+Keyboard shortcuts screen, then `t`. In the main window, the first key shows a list
+of what can come next, and waits. `Esc` cancels. Two keys work in the message list,
+the folder list and the reader. A key that begins two-key shortcuts can't also be a
+shortcut by itself there, so TideMail offers to move the one that has it.
+
+### Keymaps
+
+A keymap is the set of keys you start from: **Standard** or **Vim style**. Choose one in
+**Settings → Keyboard → Keymap**, or put `keymap = "vim"` at the top of `config.toml`,
+above the first `[section]`.
+
+Your own shortcuts go on top of the keymap and stay when you switch. If one of yours uses
+a key of the keymap, yours wins, and Settings names what was left without it.
+
+Vim style changes these:
+
+| Keys | Action |
+|------|--------|
+| `gg` / `G` | Top / bottom |
+| `gf` / `gl` / `gm` | Folder list / message list / open message |
+| `gi` / `gu` / `gw` / `gd` | Inbox / Unified Inbox / Waiting on Them / Trash |
+| `gt` | Go to a folder by name (`G` by default) |
+| `gr` | Group conversations (`g` by default) |
+
+### Good to know
+
+The arrows, `Enter`, `Esc`, `Tab`, `j`/`k`, the text editor's own keys and the keys
+of screens such as Filters and Contacts can't be changed. A shortcut that works
+while you write can't be a plain letter. The tables above and in Help's guides show
+the defaults.
+
+The changes are in `config.toml`, by shortcut name:
+
+```toml
+[keys]
+AttachFile = ["ctrl+b"]      # one key
+Archive = ["a", "f4"]        # two keys
+Snooze = []                  # no key; it stays in the command palette
+GoInbox = ["g i"]            # two keys in a row
+ToggleThreads = ["g r"]      # g begins two keys now, so this one moved
+```
+
+Shortcuts you haven't changed aren't listed, so they follow TideMail's defaults. An
+entry TideMail can't use, such as a name it doesn't know or a key that is taken, is
+reported in the status line at startup and skipped. The names are the first column
+of [`keybindings.csv`](../keybindings.csv).
 
 ### Guides
 
@@ -3037,7 +3125,7 @@ advancement retains its next target through that reconciliation. Passive refresh
 continue to preserve message identity. A pending message's row number can shift
 as other completed messages move.
 
-The indicator takes the place of the row's unread or cursor marker until the
+The indicator takes the place of the row's marker until the
 server confirms, so the row does not shift; the highlight still marks the
 cursor row. A collapsed parent shows pending while any member in the current
 result is pending, and refuses another conversation toggle until those operations

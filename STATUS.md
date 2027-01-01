@@ -148,7 +148,8 @@ Current release: **v1.15.1**. Changes on `main` since then are listed under
 - **Folder management**: nested folder tree with collapse; create, rename, and delete real IMAP
   folders from the sidebar (`n`/`r`/`d`, subtree-aware, system folders protected); local hide,
   reorder, Unified Inbox inclusion and walk in/out of parents (`H`, `Shift+J`/`K`, `>`/`<`,
-  palette/right-click "Include in Unified Inbox") stored in `mailbox_prefs`. Mixed views
+  palette/right-click "Include in Unified Inbox"), and background sync of a folder without including it
+  ("Sync in background", no notifications), stored in `mailbox_prefs`. Mixed views
   label each row that is not from an Inbox with its folder's short name.
   Empty Trash/Junk (right-click or palette) counts the folder on the server with
   `UID SEARCH ALL` and, after confirmation (twice from 1,000), deletes exactly those UIDs
@@ -214,6 +215,9 @@ Current release: **v1.15.1**. Changes on `main` since then are listed under
 - **Compose attachments**: `Alt+F` can run an external file manager
   (`file_picker_cmd`, e.g. yazi with `--chooser-file={chooser}`) instead of the
   built-in browser; every path it writes is attached. Unix only.
+- **Keyboard shortcuts**: Settings → Keyboard has keymaps (Standard, Vim style) and rebinds most
+  shortcuts (`[keys]` in `config.toml`). `internal/ui/shortcuts_table.go` decides
+  which screen each works on; hints, help and the palette follow it.
 - **Compose**: optional vim mode (`compose_vim`), backed by the extracted
   [`ripple`](https://github.com/allisonhere/ripple) editor library.
   The body uses upstream word-aware soft wrapping with character fallback for

@@ -55,7 +55,7 @@ func (c ComposeModel) composeHints(width int, chrome managerChrome) string {
 		actions = []composeHint{{"enter", "select", 0, true}, {"↑↓", "choose sender", 1, true}}
 		context = []composeHint{{"esc", "cancel", 0, true}}
 	} else {
-		actions = []composeHint{{"^s", "send", 0, true}, {"^p", "commands", 3, true}, {"^u", "sender", 5, true}, {"f6", "templates", 4, true}}
+		actions = []composeHint{{hintKey(shownKeys.ComposeSend), "send", 0, true}, {paletteHintKey(), "commands", 3, true}, {hintKey(shownKeys.CycleSender), "sender", 5, true}, {hintKey(shownKeys.Templates), "templates", 4, true}}
 		// In vim mode Esc only cancels from Normal; elsewhere it returns there.
 		vimMode := ""
 		if c.focusedField == composeFieldBody && c.bodyInput.vimMode() {
@@ -65,9 +65,9 @@ func (c ComposeModel) composeHints(width int, chrome managerChrome) string {
 		if vimMode != "" && vimMode != "NORMAL" {
 			esc.label = "normal"
 		}
-		context = append(context, esc, c.maximizeHint(), composeHint{"^g", "grammar", 6, true})
+		context = append(context, esc, c.maximizeHint(), composeHint{hintKey(shownKeys.GrammarCheck), "grammar", 6, true})
 		if editorSpell != nil {
-			context = append(context, composeHint{"f7", "spell", 9, true})
+			context = append(context, composeHint{hintKey(shownKeys.SpellCheck), "spell", 9, true})
 		}
 		// Not fixed: the preview hint yields to the focused field's own keys (the vim
 		// motions) when the footer is narrow, rather than pushing them out.
@@ -77,7 +77,7 @@ func (c ComposeModel) composeHints(width int, chrome managerChrome) string {
 		}
 		// The vim body keeps ctrl+r for redo; removal stays in the palette.
 		if len(c.attachments) > 0 && vimMode == "" {
-			context = append(context, composeHint{"^r", "remove", 3, true})
+			context = append(context, composeHint{hintKey(shownKeys.RemoveAttach), "remove", 3, true})
 		}
 		switch c.focusedField {
 		case composeFieldFrom:
@@ -106,7 +106,7 @@ func (c ComposeModel) maximizeHint() composeHint {
 	if c.maximized {
 		label = "restore"
 	}
-	return composeHint{"alt+m", label, 2, true}
+	return composeHint{hintKey(shownKeys.MaximizeCompose), label, 2, true}
 }
 
 // composeBodyHints is the body's key group. The standard editor copies and
@@ -152,18 +152,11 @@ func (c ComposeModel) composeStateLine(width int, chrome managerChrome) string {
 		// Shown when it matters: this message is plain text, or its account
 		// does not simply send HTML.
 		if f := c.selectedAccount().MailFormat; c.plainText() || f == config.MailFormatPlain || f == config.MailFormatMatch {
-			key := "⌥t"
-			if chrome.plainUI {
-				key = "alt+t"
-			}
-			state = append(state, composeToggleHint(key, "plain text", c.plainText(), chrome))
+			state = append(state, composeToggleHint(toggleKey(shownKeys.ComposeFormat, chrome), "plain text", c.plainText(), chrome))
 		}
 		if c.pgpAvailable {
 			// The ⌥ form matches the Find pills; plain themes spell it out.
-			sign, encrypt := "⌥s", "⌥e"
-			if chrome.plainUI {
-				sign, encrypt = "alt+s", "alt+e"
-			}
+			sign, encrypt := toggleKey(shownKeys.PGPSign, chrome), toggleKey(shownKeys.PGPEncrypt, chrome)
 			state = append(state, composeToggleHint(sign, "sign", c.pgpSign, chrome), composeToggleHint(encrypt, "encrypt", c.pgpEncrypt, chrome))
 		}
 		if c.hasQuoteMarker() {
@@ -234,6 +227,9 @@ func composeKeyGrid(rows [][]composeHint, width int, chrome managerChrome) []str
 	count := 0
 	for r, row := range rows {
 		for _, h := range row {
+			if h.key == "" { // the shortcut has no key
+				continue
+			}
 			text := composeKeyHint(h.key, h.label, chrome)
 			grid[r] = append(grid[r], cell{text: text, w: lipgloss.Width(text), prio: h.prio, fixed: h.fixed})
 			count++
@@ -372,7 +368,7 @@ func (c ComposeModel) composeSearchFooter(width int, chrome managerChrome) strin
 	esc := composeHint{"esc", "close", -1, true}
 	keys := [][]composeHint{
 		append(lead, composeHint{"⇧f3", "prev", 2, true}, replace),
-		{esc, {"tab", "fields", 4, true}, {"^s", "send", 5, true}},
+		{esc, {"tab", "fields", 4, true}, {hintKey(shownKeys.ComposeSend), "send", 5, true}},
 	}
 	// A search error, or an error from compose itself (Ctrl+S still sends while
 	// Find is open), gets its own row when one is free. Otherwise it takes the
@@ -460,6 +456,9 @@ func composeToggleHint(key, label string, on bool, chrome managerChrome) string 
 		fg = chrome.accent
 	}
 	glyph := lipgloss.NewStyle().Background(chrome.baseBg).Foreground(fg).Render(" " + chrome.softToggleGlyph(on))
+	if key == "" {
+		return lipgloss.NewStyle().Background(chrome.baseBg).Foreground(chrome.text).Render(sentence(label)) + glyph
+	}
 	return markHintPairs(renderComposeKeyHint(key, label, chrome)+glyph, key)
 }
 
@@ -499,7 +498,7 @@ func renderComposeKeyHint(key, label string, chrome managerChrome) string {
 		// choice, so their pills carry the theme's success and error tints
 		// wherever they appear. Esc back to vim Normal stays neutral.
 		switch {
-		case key == "^s":
+		case label == "send":
 			bg = mixColors(chrome.baseBg, chrome.successFg, 0.16)
 			fg = accentReadableOn(chrome.successFg, bg, 4.5)
 		case key == "esc" && (label == "cancel" || label == "close"):

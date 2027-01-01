@@ -103,6 +103,81 @@ All notable changes to TideMail are documented in this file.
   found by reply headers (`related:<id>`, also `tidemail messages search
   "related:cache:123" [--server]`); `Ctrl+G` also fetches conversation messages the
   cache lacks. The conversation opens out instead of showing one collapsed row.
+- **Sync in background** (right-click a folder, or the command palette) keeps a
+  folder current without adding it to the Unified Inbox. New mail there sends no
+  desktop notification. Suggested by [@cm4rs](https://github.com/cm4rs)
+  ([#332](https://github.com/allisonhere/tidemail/issues/332)).
+- **Keyboard shortcuts** in Settings → General changes the key of almost any
+  shortcut. Press a shortcut to find it, then `Enter` and the new key. A keyboard
+  shows which keys are free, and a key that is taken can be swapped. Hints, help and
+  the command palette follow your keys, which are kept in a `[keys]` table in
+  `config.toml`. Suggested by [@vitallish](https://github.com/vitallish), whose
+  `[keys]` table it builds on
+  ([#334](https://github.com/allisonhere/tidemail/discussions/334)).
+- `Home` and `End` go to the top and bottom of the message list, the folder list and
+  the open message. New jumps go straight to a pane, Inbox, Unified Inbox, Waiting on
+  Them or Trash: they are in the command palette, and Keyboard shortcuts can give
+  them keys.
+- A shortcut can be two keys in a row, such as `g` then `i`. The first key shows what
+  can come next. The new **Vim style** keymap has `gg`, `G`, `gi` and eight more.
+- **Settings → Keyboard** brings the keymap, Vim keys in compose (it was under Editor)
+  and your own shortcuts together. Both suggested by [@assistcontrol](https://github.com/assistcontrol)
+  ([#335](https://github.com/allisonhere/tidemail/discussions/335)).
+
+### Fixed
+
+- Clicking an `F6` or `F7` hint while writing opens templates or spell check. The
+  click used to press a different key.
+- The highlighted message keeps its unread, answered and `✓` selected markers.
+  The `→` cursor used to cover them. Reported by
+  [@cm4rs](https://github.com/cm4rs)
+  ([#331](https://github.com/allisonhere/tidemail/issues/331)).
+- New email layout: delivery trackers, such as Amazon's, are drawn as one line
+  with a dot for each step. They used to be broken into colored blocks. A line
+  beside a heading now fills the rest of the row.
+
+## v1.17.2
+
+### Security
+
+This release finishes the fix in 1.17.1, which could be bypassed, and closes the
+other problems found in a full security review. Everyone should update.
+
+- A sender's name could send control sequences to your terminal from the message
+  list, without the message being opened. HTML mail could still do it after
+  1.17.1 by splitting a character code across formatting. TideMail now also checks
+  every finished screen and lets through only its own colors and links.
+- Error messages and folder names from a mail server, text from an AI provider,
+  update notes and Omarchy theme names are cleaned the same way, and so are the
+  C1 control characters some terminals act on.
+- A line break in a sender's name could draw a false `PGP: good signature` line.
+  Header values are now always one line, and a long name no longer hides the
+  address.
+- View in Browser: a crafted style sheet could send the browser to the sender's
+  website.
+- Messages with thousands of links, thousands of nested parts, huge style sheets
+  or many large images no longer freeze TideMail, stall sync or use up memory.
+  When a style sheet is too large to apply, TideMail ignores it, so text the
+  sender hid may show.
+- A link whose address can't be read no longer hides where it goes.
+- A mail server can no longer use up memory with an enormous search result.
+- Sender checks passed to plugins can no longer be forged through the envelope
+  sender's address or hidden by a malformed header.
+- Exported contacts are readable only by you, and an existing `contacts.vcf` is
+  kept.
+- The release build no longer uses a shared build cache, the AUR package is
+  published only after the release signature is verified, and the manual install
+  check stops if a signature is wrong.
+
+## v1.17.1
+
+### Security
+
+- An HTML message could send control sequences to your terminal through doubly
+  encoded characters. Opening the message was enough for it to clear or redraw the
+  screen or, in terminals that allow it, replace the clipboard. TideMail now shows
+  `?` in place of such characters. The new email layout was not affected. Reported
+  by [@stemberajan](https://github.com/stemberajan).
 
 ## v1.17.0
 
