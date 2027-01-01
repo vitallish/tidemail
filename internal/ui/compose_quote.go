@@ -155,7 +155,7 @@ func (c ComposeModel) updateQuoteView(km tea.KeyMsg, keys KeyMap) (ComposeModel,
 	page := max(1, c.bodyInput.h-1)
 	last := max(0, len(c.quoteRows())-c.bodyInput.h)
 	switch {
-	case keyMatches(km, keys.Cancel), km.String() == "q", km.String() == "f3":
+	case keyMatches(km, keys.Cancel), km.String() == "q", keyMatches(km, keys.ViewQuote):
 		c.quoteOpen = false
 	case keyMatches(km, keys.Down), km.String() == "down":
 		c.quoteTop = min(last, c.quoteTop+1)

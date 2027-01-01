@@ -71,9 +71,9 @@ func (c ComposeModel) composeHints(width int, chrome managerChrome) string {
 		}
 		// Not fixed: the preview hint yields to the focused field's own keys (the vim
 		// motions) when the footer is narrow, rather than pushing them out.
-		context = append(context, composeHint{"f4", "preview", 11, false})
+		context = append(context, composeHint{hintKey(shownKeys.PreviewDraft), "preview", 11, false})
 		if c.hasQuoteMarker() {
-			context = append(context, composeHint{"f3", "quote", 10, false})
+			context = append(context, composeHint{hintKey(shownKeys.ViewQuote), "quote", 10, false})
 		}
 		// The vim body keeps ctrl+r for redo; removal stays in the palette.
 		if len(c.attachments) > 0 && vimMode == "" {
@@ -160,7 +160,7 @@ func (c ComposeModel) composeStateLine(width int, chrome managerChrome) string {
 			state = append(state, composeToggleHint(sign, "sign", c.pgpSign, chrome), composeToggleHint(encrypt, "encrypt", c.pgpEncrypt, chrome))
 		}
 		if c.hasQuoteMarker() {
-			state = append(state, composeToggleHint("F10", "quote images", c.quoteImages, chrome))
+			state = append(state, composeToggleHint(toggleKey(shownKeys.ToggleQuoteImages, chrome), "quote images", c.quoteImages, chrome))
 		}
 		if c.focusedField == composeFieldBody {
 			// Informational marker only; it does not define a keybinding.

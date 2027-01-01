@@ -135,7 +135,7 @@ func (c ComposeModel) previewDraft() (ComposeModel, tea.Cmd) {
 	c.statusMsg, c.isErr = "Opening preview in browser…", false
 	note := fallback
 	if note == "" {
-		note = "Preview opened in browser; press " + DefaultKeys.PreviewDraft.Help().Key + " again to refresh it"
+		note = "Preview opened in browser; " + pressText(shownKeys.PreviewDraft) + " again to refresh it"
 	}
 	return c, openPreviewCmd(c.preview.path, withProblems(note, problems))
 }
@@ -161,7 +161,7 @@ func (c ComposeModel) refreshLivePreview() ComposeModel {
 	srv := c.preview.srv
 	if srv == nil || !srv.Alive() {
 		c.preview.live = false
-		c.statusMsg, c.isErr = "live preview stopped; press "+DefaultKeys.PreviewDraft.Help().Key+" to start it again", true
+		c.statusMsg, c.isErr = "live preview stopped; "+pressText(shownKeys.PreviewDraft)+" to start it again", true
 		return c
 	}
 	srv.Touch()
